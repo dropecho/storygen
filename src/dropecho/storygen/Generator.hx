@@ -152,7 +152,7 @@ class Generator {
 	/**
 	 * Drops the extra space an empty token leaves in the text around it.
 	 * The space before the token goes when closing punctuation follows it, otherwise the space
-	 * after it goes when nothing or whitespace is before it. Words on either side never join.
+	 * after it goes when nothing or whitespace is before it. In any other case both texts are kept.
 	 *
 	 * @param before The text up to the empty token.
 	 * @param after The text following the empty token.

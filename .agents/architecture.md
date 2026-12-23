@@ -15,7 +15,7 @@
 
 1. A loop matches the next `#...#` token in the remaining text (`rest`) and appends to `output`.
 2. Each match is handed to `new Token(matched)` to decode its metadata.
-3. If `token.isExpandable` is false (no `#..#` delimiters), the raw text is returned unchanged.
+3. If `token.isExpandable` is false (no `#..#` delimiters), the raw text is appended to `output` unchanged.
 4. `expand(token)` resolves the symbol to a raw string (from grammar or function).
 5. `parse(expanded)` recurses — expansions can themselves contain tokens.
 6. `doTransforms(expanded, token)` applies the transform chain in order.
