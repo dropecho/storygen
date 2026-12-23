@@ -6,6 +6,8 @@ import haxe.Json;
 import seedyrng.Random;
 import dropecho.interop.AbstractMap;
 
+using StringTools;
+
 /** 
  * An array of strings, representing words or tokens as part of a grammer. 
  */
@@ -36,6 +38,8 @@ class GeneratorOutput {
 
 @:expose("Generator")
 class Generator {
+	private static final CLOSING_PUNCTUATION = ".,;:!?)";
+
 	public var tokenRegex:EReg = ~/(#.*?#)/;
 	public var random:Random = new Random();
 	public var memory:AbstractMap<String, String> = new Map<String, String>();
@@ -145,15 +149,45 @@ class Generator {
 		return text;
 	}
 
+	/**
+	 * Drops the extra space an empty token leaves in the text around it.
+	 * The space before the token goes when closing punctuation follows it, otherwise the space
+	 * after it goes when nothing or whitespace is before it. Words on either side never join.
+	 *
+	 * @param before The text up to the empty token.
+	 * @param after The text following the empty token.
+	 * @return Both texts, with at most one space removed between them.
+	 */
+	private static function closeGap(before:String, after:String):{before:String, after:String} {
+		var isBeforePunctuation = after != "" && CLOSING_PUNCTUATION.contains(after.charAt(0));
+		if (isBeforePunctuation) {
+			var trimmed = before.endsWith(" ") ? before.substr(0, before.length - 1) : before;
+			return {before: trimmed, after: after};
+		}
+
+		var isAfterGap = before == "" || before.isSpace(before.length - 1);
+		var hasExtraSpace = isAfterGap && after.startsWith(" ");
+		if (hasExtraSpace) {
+			return {before: before, after: after.substr(1)};
+		}
+
+		return {before: before, after: after};
+	}
+
 	private function parse(string:String):String {
 		var tempMemory = [];
-		var re = ~/(#.*?#)/g;
+		var re = ~/(#.*?#)/;
+		var output = "";
+		var rest = string;
 
-		string = re.map(string, function(r) {
-			var token = new Token(r.matched(0));
+		while (re.match(rest)) {
+			var token = new Token(re.matched(0));
+			output += re.matchedLeft();
+			rest = re.matchedRight();
 
 			if (!token.isExpandable) {
-				return r.matched(0);
+				output += re.matched(0);
+				continue;
 			}
 
 			var expanded = expand(token);
@@ -170,13 +204,21 @@ class Generator {
 				}
 			}
 
-			return token.isSilent ? "" : expanded;
-		});
+			var isEmpty = token.isSilent || expanded == "";
+			if (isEmpty) {
+				var closed = closeGap(output, rest);
+				output = closed.before;
+				rest = closed.after;
+				continue;
+			}
+
+			output += expanded;
+		}
 
 		for (t in tempMemory) {
 			memory.remove(t);
 		}
-		return string;
+		return output + rest;
 	}
 
 	public function run(from:String, seed:String = ""):String {

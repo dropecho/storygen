@@ -13,14 +13,16 @@
 
 `Generator.parse(string)` is the core engine.
 
-1. `EReg.map` scans the string for `#...#` tokens in one pass.
+1. A loop matches the next `#...#` token in the remaining text (`rest`) and appends to `output`.
 2. Each match is handed to `new Token(matched)` to decode its metadata.
 3. If `token.isExpandable` is false (no `#..#` delimiters), the raw text is returned unchanged.
 4. `expand(token)` resolves the symbol to a raw string (from grammar or function).
 5. `parse(expanded)` recurses — expansions can themselves contain tokens.
 6. `doTransforms(expanded, token)` applies the transform chain in order.
 7. If `token.isMemorized`, the result is stored in `this.memory` under `token.memSymbol`.
-8. If `token.isSilent`, an empty string is returned instead of the expanded value.
+8. If `token.isSilent`, or the result is an empty string, nothing is appended and `closeGap(output, rest)`
+   drops the extra space around the token (rules in [token-syntax.md](token-syntax.md#empty-tokens)).
+   Otherwise the result is appended to `output`.
 
 ## Token Parsing Order
 

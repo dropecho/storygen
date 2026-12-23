@@ -437,4 +437,48 @@ class Generator_Tests extends utest.Test {
 		Assert.equals(out1, out2, "second seeded run should match first");
 		Assert.equals(out1, out3, "third seeded run should match first");
 	}
+
+	private function runWithSize(text:String, size:String):String {
+		var config = [
+			"origin" => ([text] : WordList),
+			"size" => ([size] : WordList),
+			"empty" => ([""] : WordList)
+		];
+		return new Generator(config).run("#origin#");
+	}
+
+	public function test_empty_token_between_words_leaves_one_space() {
+		Assert.equals("like burgers", runWithSize("like #size# burgers", ""));
+		Assert.equals("like big burgers", runWithSize("like #size# burgers", "big"));
+	}
+
+	public function test_empty_token_at_start_leaves_no_leading_space() {
+		Assert.equals("burgers", runWithSize("#size# burgers", ""));
+		Assert.equals("fries\nburgers", runWithSize("fries\n#size# burgers", ""));
+	}
+
+	public function test_consecutive_empty_tokens_leave_one_space() {
+		Assert.equals("a b", runWithSize("a #size# #empty# b", ""));
+	}
+
+	public function test_empty_token_never_joins_words() {
+		Assert.equals("cat sat", runWithSize("cat#empty# sat", ""));
+		Assert.equals("cat sat", runWithSize("cat #empty#sat", ""));
+	}
+
+	public function test_silent_token_leaves_no_extra_space() {
+		Assert.equals("big b", runWithSize("#[m:size]# #m# b", "big"));
+		Assert.equals("a big b", runWithSize("a #[m:size]# #m# b", "big"));
+	}
+
+	public function test_empty_token_before_punctuation_drops_space_in_front() {
+		for (mark in [".", ",", ";", ":", "!", "?", ")"]) {
+			Assert.equals('like it$mark', runWithSize('like it #empty#$mark', ""));
+		}
+		Assert.equals("a.", runWithSize("a #size# #empty#.", ""));
+	}
+
+	public function test_spaces_in_the_text_itself_are_kept() {
+		Assert.equals("a  big  b .", runWithSize("a  #size#  b .", "big"));
+	}
 }
