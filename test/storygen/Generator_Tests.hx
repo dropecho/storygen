@@ -439,7 +439,7 @@ class Generator_Tests extends utest.Test {
 	}
 
 	private function runWithSize(text:String, size:String):String {
-		var config = [
+		final config = [
 			"origin" => ([text] : WordList),
 			"size" => ([size] : WordList),
 			"empty" => ([""] : WordList)

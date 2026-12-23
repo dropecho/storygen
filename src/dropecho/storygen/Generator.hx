@@ -159,14 +159,14 @@ class Generator {
 	 * @return Both texts, with at most one space removed between them.
 	 */
 	private static function closeGap(before:String, after:String):{before:String, after:String} {
-		var isBeforePunctuation = after != "" && CLOSING_PUNCTUATION.contains(after.charAt(0));
+		final isBeforePunctuation = after != "" && CLOSING_PUNCTUATION.contains(after.charAt(0));
 		if (isBeforePunctuation) {
-			var trimmed = before.endsWith(" ") ? before.substr(0, before.length - 1) : before;
+			final trimmed = before.endsWith(" ") ? before.substr(0, before.length - 1) : before;
 			return {before: trimmed, after: after};
 		}
 
-		var isAfterGap = before == "" || before.isSpace(before.length - 1);
-		var hasExtraSpace = isAfterGap && after.startsWith(" ");
+		final isAfterGap = before == "" || before.isSpace(before.length - 1);
+		final hasExtraSpace = isAfterGap && after.startsWith(" ");
 		if (hasExtraSpace) {
 			return {before: before, after: after.substr(1)};
 		}
@@ -176,12 +176,12 @@ class Generator {
 
 	private function parse(string:String):String {
 		var tempMemory = [];
-		var re = ~/(#.*?#)/;
+		final re = ~/(#.*?#)/;
 		var output = "";
 		var rest = string;
 
 		while (re.match(rest)) {
-			var token = new Token(re.matched(0));
+			final token = new Token(re.matched(0));
 			output += re.matchedLeft();
 			rest = re.matchedRight();
 
@@ -204,9 +204,9 @@ class Generator {
 				}
 			}
 
-			var isEmpty = token.isSilent || expanded == "";
+			final isEmpty = token.isSilent || expanded == "";
 			if (isEmpty) {
-				var closed = closeGap(output, rest);
+				final closed = closeGap(output, rest);
 				output = closed.before;
 				rest = closed.after;
 				continue;
