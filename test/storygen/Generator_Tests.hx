@@ -1,5 +1,6 @@
 package storygen;
 
+import dropecho.storygen.Generator.GeneratorOutput;
 import dropecho.storygen.Generator.WordList;
 import dropecho.storygen.*;
 import utest.Assert;
@@ -84,7 +85,7 @@ class Generator_Tests extends utest.Test {
 
 	public function test_memory_advanced() {
 		var config = [
-			"sentence" => (["#n:name# #n:name# #n# #n#"] : WordList),
+			"sentence" => (["#name:n# #name:n# #n# #n#"] : WordList),
 			"name" => (["Arjun", "Yuuma", "Darcy", "Mia", "Chiaki", "Izzi", "Azra", "Lina"] : WordList)
 		];
 
@@ -99,7 +100,7 @@ class Generator_Tests extends utest.Test {
 
 	public function test_memory() {
 		var config = [
-			"sentence" => (["#n:name# #n:name# #n# #n#"] : WordList),
+			"sentence" => (["#name:n# #name:n# #n# #n#"] : WordList),
 			"name" => (["Arjun", "Yuuma", "Darcy", "Mia", "Chiaki", "Izzi", "Azra", "Lina"] : WordList)
 		];
 
@@ -113,7 +114,7 @@ class Generator_Tests extends utest.Test {
 
 	public function test_memory_with_silent_action() {
 		var config = [
-			"sentence" => (["#[n:name]##n# #n#"] : WordList),
+			"sentence" => (["#[name:n]##n# #n#"] : WordList),
 			"name" => (["Arjun", "Yuuma", "Darcy", "Mia", "Chiaki", "Izzi", "Azra", "Lina"] : WordList)
 		];
 
@@ -127,7 +128,7 @@ class Generator_Tests extends utest.Test {
 
 	public function test_memory_with_multiple_silent_action() {
 		var config = [
-			"sentence" => (["#[n:name]# #[b:name]# #n# #n# #b# #b#"] : WordList),
+			"sentence" => (["#[name:n]# #[name:b]# #n# #n# #b# #b#"] : WordList),
 			"name" => (["Arjun", "Yuuma", "Darcy", "Mia", "Chiaki", "Izzi", "Azra", "Lina"] : WordList)
 		];
 
@@ -141,7 +142,7 @@ class Generator_Tests extends utest.Test {
 
 	//   public function test_memory_with_transforms() {
 	//     var config = [
-	//       "sentence" => ["#n:name.capitalize# #n:name.capitalize# #n:name.capitalize# #n#"],
+	//       "sentence" => ["#name.capitalize:n# #name.capitalize:n# #name.capitalize:n# #n#"],
 	//       "name" => ["Arjun", "Yuuma", "Darcy", "Mia", "Chiaki", "Izzi", "Azra", "Lina"]
 	//     ];
 	//
@@ -154,7 +155,7 @@ class Generator_Tests extends utest.Test {
 	//   }
 	//
 	//   public function test_memory_sub_token() {
-	//     var config = ["sentence" => ["#n:name#"], "name" => ["#othername#"], "othername" => ["Arjun"]];
+	//     var config = ["sentence" => ["#name:n#"], "name" => ["#othername#"], "othername" => ["Arjun"]];
 	//
 	//     generator = new Generator(config);
 	//     var generated = generator.run("#sentence#");
@@ -165,8 +166,8 @@ class Generator_Tests extends utest.Test {
 	//
 	//   public function test_memory_nested() {
 	//     var config = [
-	//       "sentence" => ["#[n:char]##n# #n#"],
-	//       "char" => ["[#[on:othername]##[h:heritage]##on##h#"],
+	//       "sentence" => ["#[char:n]##n# #n#"],
+	//       "char" => ["[#[othername:on]##[heritage:h]##on##h#"],
 	//       "othername" => ["Arjun", "Fred"],
 	//       "heritage" => ["-elf", "-dwarf"]
 	//     ];
@@ -181,7 +182,7 @@ class Generator_Tests extends utest.Test {
 	//
 	//   public function test_memory_first_last_name() {
 	//     var grammar = [
-	//       "origin" => ["#n:full_name# #n# #n# #n#"],
+	//       "origin" => ["#full_name:n# #n# #n# #n#"],
 	//       "full_name" => ["#first_name#-#last_name#"],
 	//       "first_name" => ["Fred", "Sally", "Barb", "Lance", "Francine"],
 	//       "last_name" => ["Smith", "Jones", "Barker", "White", "Snodgrass"]
@@ -247,7 +248,7 @@ class Generator_Tests extends utest.Test {
 	//
 	//   public function test_function_call_sw() {
 	//     var config = [
-	//       "origin" => ["#[char_race:race]##[char_name:name]##char#"],
+	//       "origin" => ["#[race:char_race]##[name:char_name]##char#"],
 	//       "char" => ["#char_name# the #char_race#"],
 	//       "race" => ["elf", "dwarf"],
 	//       "elfNames" => ["bob"],
@@ -265,7 +266,7 @@ class Generator_Tests extends utest.Test {
 	//     Functions.set("test", (gen:Generator, args:Array<String>) -> {
 	//       return "test";
 	//     });
-	//     var config = ["test" => ["#[t:test().capitalize.a]##t#"]];
+	//     var config = ["test" => ["#[test().capitalize.a:t]##t#"]];
 	//
 	//     generator = new Generator(config);
 	//     var generated = generator.run("#test#");
@@ -299,7 +300,7 @@ class Generator_Tests extends utest.Test {
 	//   }
 	//
 	//   public function test_advanced() {
-	//     var config = ["sentence" => ["#name:name.capitalize#"], "name" => ["lina"]];
+	//     var config = ["sentence" => ["#name.capitalize:name#"], "name" => ["lina"]];
 	//
 	//     generator = new Generator(config);
 	//     var generated = generator.runAdvanced("#sentence#");
@@ -401,7 +402,7 @@ class Generator_Tests extends utest.Test {
 				grammars: [
 					"origin" => [
 						"
-			  #guild:name#
+			  #name:guild#
 
 			  The #guild# is a guild.
 			  They have #number# members.
@@ -467,8 +468,8 @@ class Generator_Tests extends utest.Test {
 	}
 
 	public function test_silent_token_leaves_no_extra_space() {
-		Assert.equals("big b", runWithSize("#[m:size]# #m# b", "big"));
-		Assert.equals("a big b", runWithSize("a #[m:size]# #m# b", "big"));
+		Assert.equals("big b", runWithSize("#[size:m]# #m# b", "big"));
+		Assert.equals("a big b", runWithSize("a #[size:m]# #m# b", "big"));
 	}
 
 	public function test_empty_token_before_punctuation_drops_space_in_front() {
@@ -480,5 +481,114 @@ class Generator_Tests extends utest.Test {
 
 	public function test_spaces_in_the_text_itself_are_kept() {
 		Assert.equals("a  big  b .", runWithSize("a  #size#  b .", "big"));
+	}
+
+	private function runWithName(text:String):GeneratorOutput {
+		final config = ["origin" => ([text] : WordList), "name" => (["bob"] : WordList)];
+		return new Generator(config).runAdvanced("#origin#");
+	}
+
+	/** Runs the text, which must throw, and returns the message it throws. */
+	private function errorFrom(text:String):String {
+		var message = "";
+		Assert.raises(() -> {
+			try {
+				runWithName(text);
+			} catch (error:String) {
+				message = error;
+				throw error;
+			}
+		}, String);
+		return message;
+	}
+
+	public function test_memory_only_token_outputs_stored_value() {
+		Assert.equals("bob bob", runWithName("#name:n# #:n#").output);
+		Assert.equals("hi bob", runWithName("#[name:n]#hi #:n#").output);
+	}
+
+	public function test_memory_only_token_reads_function_result() {
+		Assert.equals("3 3", runWithName("#random(3, 3):roll# #:roll#").output);
+	}
+
+	public function test_transforms_before_the_colon_are_stored() {
+		final generated = runWithName("#name.capitalize:n# #:n#");
+
+		Assert.equals("Bob Bob", generated.output);
+		Assert.equals("Bob", generated.memory["n"]);
+	}
+
+	public function test_memory_only_transforms_change_the_output_only() {
+		final generated = runWithName("#[name:n]##:n.capitalize# #:n#");
+
+		Assert.equals("Bob bob", generated.output);
+		Assert.equals("bob", generated.memory["n"]);
+	}
+
+	public function test_memory_only_token_reads_temporary_key() {
+		Assert.equals("bob bob", runWithName("#name:_n# #:_n#").output);
+	}
+
+	public function test_memory_only_token_throws_after_temporary_key_is_cleared() {
+		final config = ["inner" => (["#name:_n#"] : WordList), "name" => (["bob"] : WordList)];
+		final gen = new Generator(config);
+
+		Assert.raises(() -> gen.run("#inner# #:_n#"), String);
+	}
+
+	public function test_memory_only_token_reads_stored_empty_string() {
+		final gen = new Generator(["empty" => ([""] : WordList)]);
+
+		Assert.equals("ab", gen.run("#[empty:e]#a#:e#b"));
+	}
+
+	public function test_memory_only_token_throws_when_nothing_is_stored() {
+		final message = errorFrom("#:zip#");
+
+		Assert.stringContains('"zip"', message);
+		Assert.stringContains("#some_symbol:zip#", message);
+	}
+
+	public function test_silent_memory_only_token() {
+		Assert.equals("bob b", runWithName("#name:n# #[:n]# b").output);
+		Assert.stringContains('"zip"', errorFrom("#[:zip]#"));
+	}
+
+	public function test_memory_only_token_never_uses_the_grammar() {
+		Assert.stringContains('"name"', errorFrom("#:name#"));
+	}
+
+	public function test_old_memory_order_with_transforms_shows_new_form() {
+		Assert.stringContains("#name.capitalize:n#", errorFrom("#n:name.capitalize#"));
+	}
+
+	public function test_empty_memory_key_shows_new_form() {
+		Assert.stringContains("#name:some_key#", errorFrom("#name:#"));
+	}
+
+	public function test_old_memory_order_error_keeps_silent_brackets() {
+		Assert.stringContains("#[name.capitalize:n]#", errorFrom("#[n:name.capitalize]#"));
+	}
+
+	public function test_empty_memory_key_error_keeps_silent_brackets() {
+		Assert.stringContains("#[name:some_key]#", errorFrom("#[name:]#"));
+	}
+
+	public function test_memory_only_token_without_key_shows_valid_form() {
+		final message = errorFrom("#:#");
+
+		Assert.stringContains('"#:#"', message);
+		Assert.stringContains("#:some_key#", message);
+	}
+
+	public function test_memory_only_token_with_only_transforms_shows_valid_form() {
+		final message = errorFrom("#:.capitalize#");
+
+		Assert.stringContains('"#:.capitalize#"', message);
+		Assert.stringContains("#:some_key#", message);
+	}
+
+	public function test_silent_memory_only_token_without_key_keeps_brackets() {
+		Assert.stringContains("#[:some_key]#", errorFrom("#[:]#"));
 	}
 }

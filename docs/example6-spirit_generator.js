@@ -240,7 +240,7 @@ addExample("spirit generator", () => {
       terrors: ["the #terror_prefix# of #terror_suffix#"],
 
       origin: [
-        `#[gender:genders]# #[name:names.capitalize]# #[spirit:spirit_types]# #[place:spirit_places]#
+        `#[genders:gender]# #[names.capitalize:name]# #[spirit_types:spirit]# #[spirit_places:place]#
 #name# is the #spirit# of the #place#, and #power_sources#, while #spirit_home_verbs# in #pos_pronoun# #colors# #spirit_homes#.
 #sub_pronoun.capitalize# #possesive# a #body_shape_colored#, and #body_growth#. 
 Found every #random(2,1000)# days #movement_type#ing through the #place#, #type_of_speech# about #terrors#.`,

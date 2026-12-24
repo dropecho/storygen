@@ -1,7 +1,7 @@
 addExample('switch function', () => {
   function run() {
     var grammar = {
-      'origin': ['#[char_heritage:heritage]##[char_name:name]##char#'],
+      'origin': ['#[heritage:char_heritage]##[name:char_name]##char#'],
       'char': ['#char_name# the #char_heritage#'],
       'heritage': ['elf', 'dwarf'],
       'elfNames': ['legolas', 'eldrin', 'lilli'],

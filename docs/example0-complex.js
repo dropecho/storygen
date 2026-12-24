@@ -2,9 +2,9 @@ addExample("Complicated Example", () => {
   function run() {
     var grammar = {
       origin: [
-        `#[guild:guild_name]#
-         #[leader:char]#
-         #[second:char]#
+        `#[guild_name:guild]#
+         #[char:leader]#
+         #[char:second]#
          #guild_description#`,
       ],
       guild_description: [
@@ -24,7 +24,7 @@ addExample("Complicated Example", () => {
       tool: ["hammer", "anvil", "pot", "clay", "sickle", "wheel", "wagon"],
       color: ["white", "grey", "blue", "green", "yellow", "orange", "black"],
       number: ["#random(10, 100)#"],
-      char: ["#[_h:char_heritage]##char_name.capitalize# the #_h#"],
+      char: ["#[char_heritage:_h]##char_name.capitalize# the #_h#"],
       char_heritage: ["elf", "dwarf"],
       elfNames: ["legolas", "eldrin", "lilli", "folmon", "untir", "cesrith"],
       dwarfNames: ["gak", "bar", "norn", "brun", "esrith", "gand", "gil"],

@@ -8,19 +8,21 @@ Tokens are delimited by `#`. Everything between the hashes is parsed according t
 #symbol#                               Expand grammar symbol
 #symbol.transform#                     Expand, then apply transform
 #symbol.t1.t2#                         Expand, then apply transform chain left-to-right
-#memKey:symbol#                        Expand and store result in memory as memKey
-#memKey:symbol.transform#              Expand, transform, store
-#[memKey:symbol]#                      Silent: store in memory but output nothing
+#symbol:memKey#                        Expand and store result in memory as memKey
+#symbol.transform:memKey#              Expand, transform, store
+#[symbol:memKey]#                      Silent: store in memory but output nothing
+#:memKey#                              Read memory only; throws if nothing is stored
+#:memKey.transform#                    Read memory only, then transform the output
 #[symbol]#                             Silent expand (no output, no memory)
 #funcName(arg1, arg2)#                 Call a function
-#memKey:funcName(arg).transform#       Function + store + transform
-#[memKey:funcName(arg).transform]#     Full form: silent + memory + function + transform
+#funcName(arg).transform:memKey#       Function + store + transform
+#[funcName(arg).transform:memKey]#     Full form: silent + memory + function + transform
 ```
 
 ## Parsing Rules
 
 1. **Silent** — wrapping the inner content in `[...]` sets `isSilent = true`; output is suppressed.
-2. **Memory** — a `:` splits `memKey:rest`; the result is stored under `memKey` in generator memory.
+2. **Memory** — the last `:` splits `rest:memKey`; the result is stored under `memKey` in generator memory. With nothing before the `:`, the token is memory-only: it outputs the stored value, never uses the grammar, stores nothing, and throws when the key is missing. An empty `memKey` throws in either form, and so does storing under a `memKey` with transforms.
 3. **Transform chain** — `.` separates transforms; all text after the first `.` is split by `.` to build the chain. Applied in order after expansion.
 4. **Function** — `name(args)` syntax; args are comma-separated and trimmed. `functionArgs` will be an empty array for `name()`.
 

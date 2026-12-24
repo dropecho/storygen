@@ -20,57 +20,18 @@ class EReg {
 			throw haxe_Exception.thrown("EReg::matched");
 		}
 	}
-	matchedPos() {
+	matchedLeft() {
 		if(this.r.m == null) {
 			throw haxe_Exception.thrown("No string matched");
 		}
-		return { pos : this.r.m.index, len : this.r.m[0].length};
+		return HxOverrides.substr(this.r.s,0,this.r.m.index);
 	}
-	matchSub(s,pos,len) {
-		if(len == null) {
-			len = -1;
+	matchedRight() {
+		if(this.r.m == null) {
+			throw haxe_Exception.thrown("No string matched");
 		}
-		if(this.r.global) {
-			this.r.lastIndex = pos;
-			this.r.m = this.r.exec(len < 0 ? s : HxOverrides.substr(s,0,pos + len));
-			let b = this.r.m != null;
-			if(b) {
-				this.r.s = s;
-			}
-			return b;
-		} else {
-			let b = this.match(len < 0 ? HxOverrides.substr(s,pos,null) : HxOverrides.substr(s,pos,len));
-			if(b) {
-				this.r.s = s;
-				this.r.m.index += pos;
-			}
-			return b;
-		}
-	}
-	map(s,f) {
-		let offset = 0;
-		let buf_b = "";
-		do {
-			if(offset >= s.length) {
-				break;
-			} else if(!this.matchSub(s,offset)) {
-				buf_b += Std.string(HxOverrides.substr(s,offset,null));
-				break;
-			}
-			let p = this.matchedPos();
-			buf_b += Std.string(HxOverrides.substr(s,offset,p.pos - offset));
-			buf_b += Std.string(f(this));
-			if(p.len == 0) {
-				buf_b += Std.string(HxOverrides.substr(s,p.pos,1));
-				offset = p.pos + 1;
-			} else {
-				offset = p.pos + p.len;
-			}
-		} while(this.r.global);
-		if(!this.r.global && offset > 0 && offset < s.length) {
-			buf_b += Std.string(HxOverrides.substr(s,offset,null));
-		}
-		return buf_b;
+		let sz = this.r.m.index + this.r.m[0].length;
+		return HxOverrides.substr(this.r.s,sz,this.r.s.length - sz);
 	}
 }
 EReg.__name__ = true;
@@ -620,7 +581,22 @@ class dropecho_storygen_Generator {
 	inMemory(symbol) {
 		return Object.prototype.hasOwnProperty.call(this.memory,typeof(symbol) == "string" ? symbol : symbol == null ? "null" : "" + symbol);
 	}
+	recall(key) {
+		if(!Object.prototype.hasOwnProperty.call(this.memory,typeof(key) == "string" ? key : key == null ? "null" : "" + key)) {
+			throw haxe_Exception.thrown("\n\t\t\t\tNothing is stored in memory as \"" + key + "\".\n\t\t\t\tDouble check spelling, or store a value before using \"#:" + key + "#\".\n\t\t\t\texample: ``` var grammar = {\"example\": [\"#some_symbol:" + key + "# #:" + key + "#\"]}; ```\n\t\t\t");
+		}
+		let this1 = this.memory;
+		let name = typeof(key) == "string" ? key : key == null ? "null" : "" + key;
+		if(Object.prototype.hasOwnProperty.call(this1,name)) {
+			return this1[name];
+		} else {
+			return null;
+		}
+	}
 	expand(token) {
+		if(token.isMemoryOnly) {
+			return this.recall(token.symbol);
+		}
 		let tmp;
 		if(!token.isMemorized) {
 			let symbol = token.symbol;
@@ -648,7 +624,7 @@ class dropecho_storygen_Generator {
 		let name = typeof(key) == "string" ? key : Std.string(key);
 		let grammar = Object.prototype.hasOwnProperty.call(this1,name) ? this1[name] : null;
 		if(grammar == null) {
-			throw haxe_Exception.thrown("\n\t\t\t\tNo symbol \"" + token.symbol + "\" exists in your grammar.\n\t\t\t\tEnsure the object/map contains an array for this or\n\t\t\t\tthat you have stored this in memory.\n\t\t\t\texample: ``` var grammar = {" + token.symbol + ": [\"choice1\", \"choice2\"]}; ```\n\t\t\t\texample: ``` var grammar = {\"example\": [\"#" + token.symbol + ":some_other#\"]}; ```\n\t\t\t");
+			throw haxe_Exception.thrown("\n\t\t\t\tNo symbol \"" + token.symbol + "\" exists in your grammar.\n\t\t\t\tEnsure the object/map contains an array for this or\n\t\t\t\tthat you have stored this in memory.\n\t\t\t\texample: ``` var grammar = {" + token.symbol + ": [\"choice1\", \"choice2\"]}; ```\n\t\t\t\texample: ``` var grammar = {\"example\": [\"#some_other:" + token.symbol + "#\"]}; ```\n\t\t\t");
 		}
 		if(grammar.length <= 0) {
 			throw haxe_Exception.thrown("\n\t\t\t\tNo choices in grammar for symbol \"" + token.symbol + "\", has 0 elements.\n\t\t\t\tTry adding some.\n\t\t\t\texample: ``` var grammar = {" + token.symbol + ": [\"choice1\", \"choice2\"]}; ```\n\t\t\t");
@@ -680,19 +656,24 @@ class dropecho_storygen_Generator {
 	}
 	parse(string) {
 		let tempMemory = [];
-		let _gthis = this;
-		string = new EReg("(#.*?#)","g").map(string,function(r) {
-			let token = new dropecho_storygen_Token(r.matched(0));
+		let re = new EReg("(#.*?#)","");
+		let output = "";
+		let rest = string;
+		while(re.match(rest)) {
+			let token = new dropecho_storygen_Token(re.matched(0));
+			output += re.matchedLeft();
+			rest = re.matchedRight();
 			if(!token.isExpandable) {
-				return r.matched(0);
+				output += re.matched(0);
+				continue;
 			}
-			let expanded = _gthis.expand(token);
-			expanded = _gthis.parse(expanded);
+			let expanded = this.expand(token);
+			expanded = this.parse(expanded);
 			if(token.isTransformed) {
-				expanded = _gthis.doTransforms(expanded,token);
+				expanded = this.doTransforms(expanded,token);
 			}
 			if(token.isMemorized) {
-				let this1 = _gthis.memory;
+				let this1 = this.memory;
 				let key = token.memSymbol;
 				let name = typeof(key) == "string" ? key : Std.string(key);
 				if(name == "__proto__") {
@@ -704,19 +685,21 @@ class dropecho_storygen_Generator {
 					tempMemory.push(token.memSymbol);
 				}
 			}
-			if(token.isSilent) {
-				return "";
-			} else {
-				return expanded;
+			if(token.isSilent || expanded == "") {
+				let closed = dropecho_storygen_Generator.closeGap(output,rest);
+				output = closed.before;
+				rest = closed.after;
+				continue;
 			}
-		});
+			output += expanded;
+		}
 		let _g = 0;
 		while(_g < tempMemory.length) {
 			let t = tempMemory[_g];
 			++_g;
 			Reflect.deleteField(this.memory,typeof(t) == "string" ? t : t == null ? "null" : "" + t);
 		}
-		return string;
+		return output + rest;
 	}
 	run(from,seed) {
 		if(seed == null) {
@@ -778,6 +761,15 @@ class dropecho_storygen_Generator {
 		}
 		return _g;
 	}
+	static closeGap(before,after) {
+		if(after != "" && dropecho_storygen_Generator.CLOSING_PUNCTUATION.includes(after.charAt(0))) {
+			return { before : before.endsWith(" ") ? HxOverrides.substr(before,0,before.length - 1) : before, after : after};
+		}
+		if((before == "" || StringTools.isSpace(before,before.length - 1)) && after.startsWith(" ")) {
+			return { before : before, after : HxOverrides.substr(after,1,null)};
+		}
+		return { before : before, after : after};
+	}
 }
 $hx_exports["Generator"] = dropecho_storygen_Generator;
 dropecho_storygen_Generator.__name__ = true;
@@ -786,6 +778,7 @@ class dropecho_storygen_Token {
 		this.isSilent = false;
 		this.isFunction = false;
 		this.isTransformed = false;
+		this.isMemoryOnly = false;
 		this.isMemorized = false;
 		this.isExpandable = false;
 		this.transforms = [];
@@ -807,9 +800,17 @@ class dropecho_storygen_Token {
 			inner = this.silentRegex.matched(1);
 		}
 		if(this.memoryRegex.match(inner)) {
-			this.isMemorized = true;
-			this.memSymbol = this.memoryRegex.matched(1);
-			inner = this.memoryRegex.matched(2);
+			let source = this.memoryRegex.matched(1);
+			let key = this.memoryRegex.matched(2);
+			this.isMemoryOnly = source == "";
+			if(this.isMemoryOnly) {
+				inner = key;
+			} else {
+				this.checkKey(source,key);
+				this.isMemorized = true;
+				this.memSymbol = key;
+				inner = source;
+			}
 		}
 		if(this.transformRegex.match(inner)) {
 			this.isTransformed = true;
@@ -839,6 +840,27 @@ class dropecho_storygen_Token {
 			inner = this.functionRegex.matched(1);
 		}
 		this.symbol = inner;
+		if(this.isMemoryOnly && this.symbol == "") {
+			let example = this.asToken(":some_key");
+			throw haxe_Exception.thrown("\n\t\t\t\tNo memory key after the colon in \"" + this.origText + "\".\n\t\t\t\tAdd the key to read from memory.\n\t\t\t\texample: ``` " + example + " ```\n\t\t\t");
+		}
+	}
+	asToken(inner) {
+		if(this.isSilent) {
+			return "#[" + inner + "]#";
+		} else {
+			return "#" + inner + "#";
+		}
+	}
+	checkKey(source,key) {
+		if(key == "") {
+			let example = this.asToken("" + source + ":some_key");
+			throw haxe_Exception.thrown("\n\t\t\t\tNo memory key after the colon in \"" + this.origText + "\".\n\t\t\t\tAdd the key to store the text under, or remove the colon.\n\t\t\t\texample: ``` " + example + " ```\n\t\t\t");
+		}
+		if(key.includes(".")) {
+			let swapped = this.asToken("" + key + ":" + source);
+			throw haxe_Exception.thrown("\n\t\t\t\tThe memory key \"" + key + "\" in \"" + this.origText + "\" has transforms.\n\t\t\t\tThe symbol and its transforms go before the colon, and the key goes after it.\n\t\t\t\texample: ``` #some_symbol.capitalize:some_key# ```\n\t\t\t\tIf this uses the old \"key:symbol\" order, swap the two sides.\n\t\t\t\texample: ``` " + swapped + " ```\n\t\t\t");
+		}
 	}
 }
 dropecho_storygen_Token.__name__ = true;
@@ -1512,6 +1534,7 @@ dropecho_storygen_Functions.delims = (function($this) {
 	$r = _g;
 	return $r;
 }(this));
+dropecho_storygen_Generator.CLOSING_PUNCTUATION = ".,;:!?)";
 dropecho_storygen_Transforms.transforms = (function($this) {
 	var $r;
 	let _g = new haxe_ds_StringMap();

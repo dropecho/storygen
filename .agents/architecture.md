@@ -29,7 +29,7 @@
 `Token.new(text)` parses in a fixed pipeline. Each step consumes part of `inner`:
 
 ```
-expandable check → silent unwrap ([...]) → memory split (k:v) → transform split (.x.y) → function split (name(args))
+expandable check → silent unwrap ([...]) → memory split (v:k, or :k for memory only) → transform split (.x.y) → function split (name(args))
 ```
 
 The final `inner` value after all steps becomes `token.symbol`.
@@ -53,9 +53,10 @@ The final `inner` value after all steps becomes `token.symbol`.
 
 `expand(token)` priority:
 
-1. If `token.isMemorized` or the symbol is already in memory → return the stored value.
-2. If `token.isFunction` → delegate to `callFunction(token)` → `Functions.get(symbol)(gen, args)`.
-3. Otherwise → look up `grammars[token.symbol]`, pick a random index, return the raw string.
+1. If `token.isMemoryOnly` → return the stored value, or throw if there is none.
+2. If `token.isMemorized` or the symbol is already in memory → return the stored value.
+3. If `token.isFunction` → delegate to `callFunction(token)` → `Functions.get(symbol)(gen, args)`.
+4. Otherwise → look up `grammars[token.symbol]`, pick a random index, return the raw string.
 
 Functions receive the whole `Generator` instance so they can call `gen.run()` for recursive expansion (see `repeatDelim`).
 

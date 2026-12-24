@@ -1,7 +1,7 @@
 addExample('Memory example', () => {
   function run() {
     var grammar = {
-      origin: ['#n:full_name# #n# #n2:full_name# #n2# '],
+      origin: ['#full_name:n# #n# #full_name:n2# #n2# '],
       full_name: ["#first_name# #last_name#"],
       first_name: ['Fred', 'Sally', 'Barb', 'Lance', 'Francine'],
       last_name: ['Smith', 'Jones', 'Barker', 'White', 'Snodgrass']
