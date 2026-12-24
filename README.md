@@ -20,6 +20,26 @@ When run, this will randomly output one of "hi", "hello" or "hola".
  
 There are other ways to define parts of a Grammar.
 
+### Optional words
+
+Use an empty string as one of the choices to make a word optional. The extra space it would
+leave is removed for you.
+
+```js
+grammar = {
+  origin: ["Sometimes i like #size# burgers"],
+  size: ["", "big", "small"]
+}
+
+// => "Sometimes i like burgers"
+// OR
+// => "Sometimes i like big burgers"
+```
+
+Before closing punctuation (`. , ; : ! ? )`), the space in front of the empty word is removed
+instead, so `"I like it #adverb#."` becomes `"I like it."`. An empty word at the very end of a
+text still leaves the space in front of it.
+
 ### Functions (#funcName(arg1, arg2, ...))
 - random(min:Int, max:Int) => Returns random between min and max.
 - switch(symbol, ['val=>symbol']) => Returns a symbol based on input val.
@@ -140,7 +160,8 @@ the token with [].
 #[char_name:name]#
 ```
 
-This will output nothing until referenced later. For example:
+This will output nothing until referenced later. The extra space around it is removed, the
+same as for [optional words](#optional-words). For example:
 
 ```js
 grammar = {

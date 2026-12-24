@@ -26,6 +26,25 @@ Tokens are delimited by `#`. Everything between the hashes is parsed according t
 
 The parse order in `Token.new()` is: expandable → silent → memory → transform → function. Each step consumes its piece of `inner`; the remainder becomes `symbol`.
 
+## Empty Tokens
+
+A token whose final output is an empty string (an empty choice, a silent token, a function that
+returns `""`) drops at most one plain space from the text around it:
+
+| Text around the token | Removed | Example, with `x` empty |
+|---|---|---|
+| Followed by one of `. , ; : ! ? )` | The space before it | `like it #x#.` → `like it.` |
+| At the start of the text, or after whitespace | The space after it | `like #x# burgers` → `like burgers` |
+| Anything else | Nothing | `cat#x# sat` → `cat sat` |
+
+- An empty token at the end of a text keeps the space before it.
+- Newlines, tabs and spaces around non-empty tokens are never removed.
+- Emptiness is decided after transforms, so `#x.a#` with an empty `x` gives `"an "` and is not empty.
+- Each expansion is handled on its own: a nested choice that starts with an empty token loses its
+  leading space, whatever text comes before it in the outer choice. So `foo#nested#` with the
+  nested choice `#x# bar` gives `foobar`.
+- Punctuation that starts a word counts as closing punctuation: `costs #x#.50` gives `costs.50`.
+
 ## Memory Key Scoping
 
 - Normal keys persist across multiple `run()` calls on the same Generator instance.
