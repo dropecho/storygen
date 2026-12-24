@@ -68,7 +68,7 @@ returns `""`) drops at most one plain space from the text around it:
 | `titlize` | Capitalizes every word |
 | `toUpperCase` | Full uppercase |
 | `toLowerCase` | Full lowercase |
-| `pluralize` | English pluralization (handles `-y`, `-th`, `-ey`, `-x`, `-h` endings) |
+| `pluralize` | English pluralization (handles `-y`, vowel + `y`, `-quy`, `-th`, `-x`, `-h`, `-s` endings) |
 | `a` | Prepends "a" or "an" based on vowel detection |
 | `trim` | Strips leading/trailing whitespace |
 
