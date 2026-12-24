@@ -47,7 +47,7 @@ The final `inner` value after all steps becomes `token.symbol`.
 |---|---|---|
 | Returns | `String` | `GeneratorOutput { seed, output, memory }` |
 | Seed capture | none | captures seed *before* parse so the same seed reproduces output |
-| Bare symbol | wraps `from` in `#...#` if it doesn't start with `#` | caller must pass full token string |
+| Bare symbol | wraps `from` in `#...#` if it holds no `#` | same as `run()` |
 
 ## Expand Dispatch
 
