@@ -38,8 +38,8 @@
 # -D net-ver=50
 # -cs artifacts/cs_test
 
-# Python — commented out: storygen's runtime is not Python-clean yet. The
-# `map`/`repeatDelim` null handling (see .agents/todos.md B2/B3) throws under
-# Python where JS tolerates it. Re-enable once those are fixed.
+# Python — commented out: seedyrng's `randomInt` sometimes returns a value
+# outside its range on Python, so a grammar lookup gives null and random tests
+# fail.
 # --next
 # -python artifacts/py_test.py
