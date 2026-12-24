@@ -62,4 +62,34 @@ class Transforms_Tests extends utest.Test {
 	public function test_pluralize_empty_string() {
 		Assert.equals("s", Transforms.get('pluralize')(""));
 	}
+
+	public function test_pluralize_x_ending() {
+		Assert.equals("foxes", Transforms.get("pluralize")("fox"));
+	}
+
+	public function test_capitalize_empty_string() {
+		Assert.equals("", Transforms.get("capitalize")(""));
+	}
+
+	public function test_toUpperCase() {
+		Assert.equals("LORD BANANA", Transforms.get("toUpperCase")("Lord Banana"));
+	}
+
+	public function test_toLowerCase() {
+		Assert.equals("lord banana", Transforms.get("toLowerCase")("Lord Banana"));
+	}
+
+	public function test_trim() {
+		Assert.equals("lord banana", Transforms.get("trim")("  lord banana\n"));
+	}
+
+	public function test_set_registers_a_transform() {
+		Transforms.set("transformsTestsDouble", text -> text + text);
+
+		Assert.equals("hihi", Transforms.get("transformsTestsDouble")("hi"));
+	}
+
+	public function test_get_unknown_name_is_null() {
+		Assert.isNull(Transforms.get("transformsTestsUnknown"));
+	}
 }
