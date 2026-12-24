@@ -145,7 +145,8 @@ class Generator_Tests extends utest.Test {
 			"name" => (["arjun"] : WordList)
 		];
 
-		final generated = new Generator(config).run("#sentence#");
+		final generated = new Generator(config)
+			.run("#sentence#");
 
 		Assert.equals("Arjun Arjun", generated);
 	}
@@ -158,10 +159,11 @@ class Generator_Tests extends utest.Test {
 			"last_name" => (["Smith", "Jones", "Barker", "White", "Snodgrass"] : WordList)
 		];
 
-		final generated = new Generator(config).runAdvanced("#sentence#");
+		final generated = new Generator(config)
+			.runAdvanced("#sentence#", "storygen-test-seed");
 
-		final name = generated.memory["n"];
-		Assert.equals('$name $name $name', generated.output);
+		Assert.equals("Barb-Jones Barb-Jones Barb-Jones", generated.output);
+		Assert.equals("Barb-Jones", generated.memory["n"]);
 	}
 
 	public function test_memory_nested() {
@@ -172,7 +174,8 @@ class Generator_Tests extends utest.Test {
 			"heritage" => (["-elf"] : WordList)
 		];
 
-		final generated = new Generator(config).run("#sentence#");
+		final generated = new Generator(config)
+			.run("#sentence#");
 
 		Assert.equals("Fred-elf Fred-elf", generated);
 	}
@@ -237,7 +240,8 @@ class Generator_Tests extends utest.Test {
 			"name" => (["#switch(race, elf=>elfNames, dwarf=>dwarfNames)#"] : WordList)
 		];
 
-		final generated = new Generator(config).run("#origin#");
+		final generated = new Generator(config)
+			.run("#origin#");
 
 		Assert.equals("sally the dwarf", generated);
 	}
@@ -269,7 +273,8 @@ class Generator_Tests extends utest.Test {
 	public function test_configFromJson() {
 		final config = Generator.configFromJson('{"sentence": ["#name# waves"], "name": ["lina"]}');
 
-		final generated = new Generator(config).run("#sentence#");
+		final generated = new Generator(config)
+			.run("#sentence#");
 
 		Assert.equals("lina waves", generated);
 	}
@@ -324,7 +329,6 @@ class Generator_Tests extends utest.Test {
 		Assert.equals(first.output, second.output);
 		Assert.equals(first.seed, second.seed);
 	}
-
 
 	public function test_seeded_run_is_deterministic() {
 		var config = ["origin" => (["a", "b", "c", "d", "e", "f", "g", "h"] : WordList)];
