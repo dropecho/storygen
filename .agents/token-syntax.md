@@ -22,7 +22,7 @@ Tokens are delimited by `#`. Everything between the hashes is parsed according t
 ## Parsing Rules
 
 1. **Silent** — wrapping the inner content in `[...]` sets `isSilent = true`; output is suppressed.
-2. **Memory** — the last `:` splits `rest:memKey`; the result is stored under `memKey` in generator memory. With nothing before the `:`, the token is memory-only: it outputs the stored value, never uses the grammar, stores nothing, and throws when the key is missing. An empty `memKey`, or one with transforms, throws.
+2. **Memory** — the last `:` splits `rest:memKey`; the result is stored under `memKey` in generator memory. With nothing before the `:`, the token is memory-only: it outputs the stored value, never uses the grammar, stores nothing, and throws when the key is missing. An empty `memKey` throws in either form, and so does storing under a `memKey` with transforms.
 3. **Transform chain** — `.` separates transforms; all text after the first `.` is split by `.` to build the chain. Applied in order after expansion.
 4. **Function** — `name(args)` syntax; args are comma-separated and trimmed. `functionArgs` will be an empty array for `name()`.
 

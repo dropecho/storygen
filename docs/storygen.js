@@ -840,13 +840,26 @@ class dropecho_storygen_Token {
 			inner = this.functionRegex.matched(1);
 		}
 		this.symbol = inner;
+		if(this.isMemoryOnly && this.symbol == "") {
+			let example = this.asToken(":some_key");
+			throw haxe_Exception.thrown("\n\t\t\t\tNo memory key after the colon in \"" + this.origText + "\".\n\t\t\t\tAdd the key to read from memory.\n\t\t\t\texample: ``` " + example + " ```\n\t\t\t");
+		}
+	}
+	asToken(inner) {
+		if(this.isSilent) {
+			return "#[" + inner + "]#";
+		} else {
+			return "#" + inner + "#";
+		}
 	}
 	checkKey(source,key) {
 		if(key == "") {
-			throw haxe_Exception.thrown("\n\t\t\t\tNo memory key after the colon in \"" + this.origText + "\".\n\t\t\t\tAdd the key to store the text under, or remove the colon.\n\t\t\t\texample: ``` #" + source + ":some_key# ```\n\t\t\t");
+			let example = this.asToken("" + source + ":some_key");
+			throw haxe_Exception.thrown("\n\t\t\t\tNo memory key after the colon in \"" + this.origText + "\".\n\t\t\t\tAdd the key to store the text under, or remove the colon.\n\t\t\t\texample: ``` " + example + " ```\n\t\t\t");
 		}
 		if(key.includes(".")) {
-			throw haxe_Exception.thrown("\n\t\t\t\tThe memory key \"" + key + "\" in \"" + this.origText + "\" has transforms.\n\t\t\t\tThe symbol and its transforms go before the colon, and the key goes after it.\n\t\t\t\texample: ``` #some_symbol.capitalize:some_key# ```\n\t\t\t\tIf this uses the old \"key:symbol\" order, swap the two sides.\n\t\t\t\texample: ``` #" + key + ":" + source + "# ```\n\t\t\t");
+			let swapped = this.asToken("" + key + ":" + source);
+			throw haxe_Exception.thrown("\n\t\t\t\tThe memory key \"" + key + "\" in \"" + this.origText + "\" has transforms.\n\t\t\t\tThe symbol and its transforms go before the colon, and the key goes after it.\n\t\t\t\texample: ``` #some_symbol.capitalize:some_key# ```\n\t\t\t\tIf this uses the old \"key:symbol\" order, swap the two sides.\n\t\t\t\texample: ``` " + swapped + " ```\n\t\t\t");
 		}
 	}
 }

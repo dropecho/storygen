@@ -72,6 +72,21 @@ class Token {
 		}
 
 		symbol = inner;
+
+		final hasNoKeyToRead = isMemoryOnly && symbol == "";
+		if (hasNoKeyToRead) {
+			final example = asToken(":some_key");
+			throw '
+				No memory key after the colon in "$origText".
+				Add the key to read from memory.
+				example: ``` $example ```
+			';
+		}
+	}
+
+	/** Wraps text as a token, in brackets when this token is silent. */
+	private function asToken(inner:String):String {
+		return isSilent ? '#[$inner]#' : '#$inner#';
 	}
 
 	/**
@@ -83,21 +98,23 @@ class Token {
 	 */
 	private function checkKey(source:String, key:String) {
 		if (key == "") {
+			final example = asToken('$source:some_key');
 			throw '
 				No memory key after the colon in "$origText".
 				Add the key to store the text under, or remove the colon.
-				example: ``` #$source:some_key# ```
+				example: ``` $example ```
 			';
 		}
 
 		final hasTransforms = key.contains(".");
 		if (hasTransforms) {
+			final swapped = asToken('$key:$source');
 			throw '
 				The memory key "$key" in "$origText" has transforms.
 				The symbol and its transforms go before the colon, and the key goes after it.
 				example: ``` #some_symbol.capitalize:some_key# ```
 				If this uses the old "key:symbol" order, swap the two sides.
-				example: ``` #$key:$source# ```
+				example: ``` $swapped ```
 			';
 		}
 	}

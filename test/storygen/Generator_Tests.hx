@@ -565,4 +565,30 @@ class Generator_Tests extends utest.Test {
 	public function test_empty_memory_key_shows_new_form() {
 		Assert.stringContains("#name:some_key#", errorFrom("#name:#"));
 	}
+
+	public function test_old_memory_order_error_keeps_silent_brackets() {
+		Assert.stringContains("#[name.capitalize:n]#", errorFrom("#[n:name.capitalize]#"));
+	}
+
+	public function test_empty_memory_key_error_keeps_silent_brackets() {
+		Assert.stringContains("#[name:some_key]#", errorFrom("#[name:]#"));
+	}
+
+	public function test_memory_only_token_without_key_shows_valid_form() {
+		final message = errorFrom("#:#");
+
+		Assert.stringContains('"#:#"', message);
+		Assert.stringContains("#:some_key#", message);
+	}
+
+	public function test_memory_only_token_with_only_transforms_shows_valid_form() {
+		final message = errorFrom("#:.capitalize#");
+
+		Assert.stringContains('"#:.capitalize#"', message);
+		Assert.stringContains("#:some_key#", message);
+	}
+
+	public function test_silent_memory_only_token_without_key_keeps_brackets() {
+		Assert.stringContains("#[:some_key]#", errorFrom("#[:]#"));
+	}
 }
