@@ -136,4 +136,42 @@ class Token_Tests extends utest.Test {
 		Assert.equals("capitalize", token.transforms[0]);
 		Assert.equals("a", token.transforms[1]);
 	}
+
+	function test_dot_in_function_args_belongs_to_the_argument() {
+		var token = new Token("#repeat(name,2,2,.)#");
+
+		Assert.isTrue(token.isFunction);
+		Assert.isFalse(token.isTransformed);
+		Assert.equals("repeat", token.symbol);
+		Assert.same(["name", "2", "2", "."], token.functionArgs);
+		Assert.same([], token.transforms);
+	}
+
+	function test_transforms_after_function_args_with_a_dot() {
+		var token = new Token("#repeat(name,2,2,.).capitalize.a#");
+
+		Assert.isTrue(token.isFunction);
+		Assert.isTrue(token.isTransformed);
+		Assert.equals("repeat", token.symbol);
+		Assert.same(["name", "2", "2", "."], token.functionArgs);
+		Assert.same(["capitalize", "a"], token.transforms);
+	}
+
+	function test_silent_memory_function_with_a_dot_in_its_args() {
+		var token = new Token("#[t:repeat(name,2,2,.).capitalize]#");
+
+		Assert.isTrue(token.isSilent);
+		Assert.equals("t", token.memSymbol);
+		Assert.equals("repeat", token.symbol);
+		Assert.same(["name", "2", "2", "."], token.functionArgs);
+		Assert.same(["capitalize"], token.transforms);
+	}
+
+	function test_function_args_end_at_the_last_parenthesis() {
+		var token = new Token("#fn(x).)#");
+
+		Assert.equals("fn", token.symbol);
+		Assert.same(["x)."], token.functionArgs);
+		Assert.same([], token.transforms);
+	}
 }

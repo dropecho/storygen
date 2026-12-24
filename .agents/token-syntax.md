@@ -21,7 +21,7 @@ Tokens are delimited by `#`. Everything between the hashes is parsed according t
 
 1. **Silent** — wrapping the inner content in `[...]` sets `isSilent = true`; output is suppressed.
 2. **Memory** — a `:` splits `memKey:rest`; the result is stored under `memKey` in generator memory.
-3. **Transform chain** — `.` separates transforms; all text after the first `.` is split by `.` to build the chain. Applied in order after expansion.
+3. **Transform chain** — `.` separates transforms; all text after the first `.` outside a function's parentheses is split by `.` to build the chain. A `.` inside the parentheses belongs to the argument, as in `#repeat(name,2,2,.)#`. Applied in order after expansion.
 4. **Function** — `name(args)` syntax; args are comma-separated and trimmed. `functionArgs` will be an empty array for `name()`.
 
 The parse order in `Token.new()` is: expandable → silent → memory → transform → function. Each step consumes its piece of `inner`; the remainder becomes `symbol`.

@@ -386,4 +386,16 @@ class Generator_Tests extends utest.Test {
 	public function test_spaces_in_the_text_itself_are_kept() {
 		Assert.equals("a  big  b .", runWithSize("a  #size#  b .", "big"));
 	}
+
+	public function test_function_args_can_contain_a_dot() {
+		var gen = new Generator(["name" => ["bob"]]);
+
+		Assert.equals("bob.bob", gen.run("#repeat(name,2,2,.)#"));
+	}
+
+	public function test_transform_applies_to_function_with_a_dot_in_its_args() {
+		var gen = new Generator(["name" => ["bob"]]);
+
+		Assert.equals("BOB.BOB", gen.run("#repeat(name,2,2,.).toUpperCase#"));
+	}
 }

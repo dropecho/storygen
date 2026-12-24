@@ -6,7 +6,8 @@ class Token {
 	private var expandableRegex:EReg = ~/#(.*?)#/;
 	private var silentRegex:EReg = ~/\[(.*?)\]/;
 	private var memoryRegex:EReg = ~/(.*):(.*)/;
-	private var transformRegex:EReg = ~/(.*?)\.(.*)/;
+	// Splits at the first `.` outside a function's parentheses, which end at the last `)`.
+	private var transformRegex:EReg = ~/^([^.(]*(?:\(.*\)(?=[^)]*$)[^.]*)?)\.(.*)$/;
 	private var functionRegex:EReg = ~/(.*)\((.*)\)/;
 
 	public var symbol:String;
