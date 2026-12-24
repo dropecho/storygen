@@ -81,7 +81,22 @@ class Generator {
 		return this.memory.exists(symbol);
 	}
 
+	private function recall(key:String):String {
+		if (!inMemory(key)) {
+			throw '
+				Nothing is stored in memory as "$key".
+				Double check spelling, or store a value before using "#:$key#".
+				example: ``` var grammar = {"example": ["#some_symbol:$key# #:$key#"]}; ```
+			';
+		}
+		return this.memory.get(key);
+	}
+
 	private function expand(token:Token):String {
+		if (token.isMemoryOnly) {
+			return recall(token.symbol);
+		}
+
 		if (token.isMemorized || inMemory(token.symbol)) {
 			var sym = token.memSymbol != null ? token.memSymbol : token.symbol;
 			if (inMemory(sym)) {
@@ -101,7 +116,7 @@ class Generator {
 				Ensure the object/map contains an array for this or
 				that you have stored this in memory.
 				example: ``` var grammar = {${token.symbol}: ["choice1", "choice2"]}; ```
-				example: ``` var grammar = {"example": ["#${token.symbol}:some_other#"]}; ```
+				example: ``` var grammar = {"example": ["#some_other:${token.symbol}#"]}; ```
 			';
 		}
 

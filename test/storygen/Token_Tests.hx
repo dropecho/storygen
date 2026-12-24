@@ -21,7 +21,7 @@ class Token_Tests extends utest.Test {
 	}
 
 	public function test_should_be_memorized_when_has_colon() {
-		var token = new Token("#t:test#");
+		var token = new Token("#test:t#");
 
 		Assert.isTrue(token.isExpandable);
 		Assert.isTrue(token.isMemorized);
@@ -35,7 +35,7 @@ class Token_Tests extends utest.Test {
 	}
 
 	public function test_should_store_key_for_memory_when_has_colon() {
-		var token = new Token("#t:test#");
+		var token = new Token("#test:t#");
 
 		Assert.equals("t", token.memSymbol);
 	}
@@ -44,6 +44,35 @@ class Token_Tests extends utest.Test {
 		var token = new Token("#test#");
 
 		Assert.isNull(token.memSymbol);
+	}
+
+	public function test_should_be_memory_only_when_nothing_before_colon() {
+		var token = new Token("#:t#");
+
+		Assert.isTrue(token.isMemoryOnly);
+		Assert.isFalse(token.isMemorized);
+		Assert.isNull(token.memSymbol);
+		Assert.equals("t", token.symbol);
+	}
+
+	public function test_should_not_be_memory_only_when_symbol_before_colon() {
+		Assert.isFalse(new Token("#test:t#").isMemoryOnly);
+		Assert.isFalse(new Token("#test#").isMemoryOnly);
+	}
+
+	public function test_should_parse_transforms_when_memory_only() {
+		var token = new Token("#:t.capitalize.a#");
+
+		Assert.equals("t", token.symbol);
+		Assert.same(["capitalize", "a"], token.transforms);
+	}
+
+	public function test_should_refuse_transforms_on_memory_key() {
+		Assert.raises(() -> new Token("#t:test.capitalize#"), String);
+	}
+
+	public function test_should_refuse_empty_memory_key() {
+		Assert.raises(() -> new Token("#test:#"), String);
 	}
 
 	function test_should_store_symbol_when_valid() {
@@ -124,7 +153,7 @@ class Token_Tests extends utest.Test {
 	}
 
 	function test_silent_memory_function_with_transforms() {
-		var token = new Token("#[t:test(5).capitalize.a]#");
+		var token = new Token("#[test(5).capitalize.a:t]#");
 
 		Assert.isTrue(token.isSilent);
 		Assert.isTrue(token.isFunction);

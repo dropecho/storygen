@@ -52,7 +52,7 @@ grammar = {
 
 ```haxe
 grammar = [
-  "origin" => ["#[char_race:race]##[char_name:name]##char#"],
+  "origin" => ["#[race:char_race]##[name:char_name]##char#"],
   "char" => ["#char_name# the #char_race#"],
   "race" => ["elf", "dwarf"],
   "elfNames" => ["bob"],
@@ -110,7 +110,7 @@ grammar = {
 
 ### Memory
 
-`#my_mem_sym:something#`
+`#something:my_mem_sym#`
 
 Will parse the "something", return the value, and store it into `my_mem_sym` for use later in the Grammar.
 
@@ -118,7 +118,7 @@ Will parse the "something", return the value, and store it into `my_mem_sym` for
 ```js
 grammar = {
   name = ["bob", "sally"]
-  origin = ["#char_name:name# went to the store. There #char_name# did some stuff. Later #char_name# saw #name# at the bowling alley."]
+  origin = ["#name:char_name# went to the store. There #char_name# did some stuff. Later #char_name# saw #name# at the bowling alley."]
 };
 
 // => "sally went to the store. There sally did some stuff. Later sally saw bob at the bowling alley."
@@ -127,6 +127,9 @@ grammar = {
 
 ```
 
+Transforms go before the colon, with the symbol they change: `#name.capitalize:char_name#`
+stores the capitalized name.
+
 Any memory value that starts with an underscore is temporary for that "chain" of parsing.
 
 In each of the follow "char" chains, the "_h" is stored and used for the 
@@ -134,7 +137,7 @@ switch function in the char_name, but is discarded after the token is fully reso
 
 ```js
 var grammer = {
-  'char': ['#[_h:char_heritage]##char_name.capitalize# the #_h#'],
+  'char': ['#[char_heritage:_h]##char_name.capitalize# the #_h#'],
   'char_heritage': ['elf', 'dwarf'],
   'elfNames': ['legolas', 'eldrin', 'lilli', 'folmon', 'untir', 'cesrith'],
   'dwarfNames': ['gak', 'bar', 'norn', 'brun', 'esrith', 'gand', 'gil'],
@@ -151,13 +154,38 @@ var grammer = {
 };
 ```
 
+#### Reading from memory only
+
+`#char_name#` uses the stored value if there is one, and otherwise looks for a `char_name`
+symbol in the Grammar. To read only from memory, leave out the part before the colon:
+
+`#:char_name#`
+
+This throws an error if nothing is stored as `char_name`, so a misspelled name is never
+replaced by something from the Grammar. Transforms work here too, and change only the
+output: `#:char_name.capitalize#`.
+
+#### Upgrading from 0.x
+
+Before 1.0 the order was `#my_mem_sym:something#`. Swap the two sides in every token that
+stores a value:
+
+| 0.x | 1.0 |
+|---|---|
+| `#n:name#` | `#name:n#` |
+| `#n:name.capitalize#` | `#name.capitalize:n#` |
+| `#[n:name]#` | `#[name:n]#` |
+
+Most tokens in the old order throw an error. If both names are symbols in your Grammar there
+is no error, and the token picks from the wrong one, so check those by hand.
+
 ### Silent Symbols
 
 If you want to prepare a Grammar in memory for later use, you can wrap
 the token with [].
 
 ```js
-#[char_name:name]#
+#[name:char_name]#
 ```
 
 This will output nothing until referenced later. The extra space around it is removed, the
@@ -170,7 +198,7 @@ grammar = {
   color: ["green", "blue"],
   char: ["#name# the #color# #race#"],
   origin: ["
-    #[char_name:name]#
+    #[name:char_name]#
 
     #char_name# really loved eating bananas.
     #char_name# also was not a fan of cheese.
@@ -214,7 +242,7 @@ You can merge multiple grammars to simplify definitions.
 
 ```haxe
 grammar = [
-  "origin" => ["#[char_race:race]##[char_name:name]##char#"],
+  "origin" => ["#[race:char_race]##[name:char_name]##char#"],
   "char" => ["#char_name# the #char_race#"],
   "race" => ["elf", "dwarf"],
   "name" => ["#switch(char_race, elf=>elfNames, dwarf=>dwarfNames)#"]
