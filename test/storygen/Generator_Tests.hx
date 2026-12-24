@@ -307,6 +307,10 @@ class Generator_Tests extends utest.Test {
 		Assert.stringContains('No symbol "missing"', errorFrom("#missing#"));
 	}
 
+	public function test_runAdvanced_missing_bare_symbol_throws() {
+		Assert.raises(() -> generator.runAdvanced("missing"), String);
+	}
+
 	public function test_empty_choices_throws_naming_the_symbol() {
 		generator.mergeGrammar(["nothing" => ([] : WordList)]);
 
