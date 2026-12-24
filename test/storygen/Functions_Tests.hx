@@ -119,7 +119,9 @@ class Functions_Tests extends utest.Test {
 	}
 
 	public function test_switch_default_in_the_grammar_becomes_a_token() {
-		final out = Functions.get("switch")(generator, ["unset", "_=>test2"]);
+		generator.memory.set("bar", "other");
+
+		final out = Functions.get("switch")(generator, ["bar", "test=>test", "_=>test2"]);
 
 		Assert.equals("#test2#", out);
 	}
