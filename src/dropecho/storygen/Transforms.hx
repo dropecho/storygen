@@ -45,15 +45,15 @@ class Transforms {
 
 	static function pluralize(s:String):String {
 		var end = switch (s.substr(s.length - 2, 2)) {
-			case "th": "s";
-			case "ey": "s";
+			case "th" | "ay" | "ey" | "iy" | "oy": "s";
+			// The "u" in "quy" belongs to the "qu" sound and does not count as a vowel.
+			case "uy" if (!s.endsWith("quy")): "s";
 			case _: "";
 		}
 
 		if (end == "") {
 			end = switch (s.charAt(s.length - 1)) {
-				case "x": "es";
-				case "h": "es";
+				case "x" | "h" | "s": "es";
 				case "y":
 					s = s.substr(0, s.length - 1);
 					"ies";

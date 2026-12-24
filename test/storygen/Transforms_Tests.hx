@@ -59,6 +59,21 @@ class Transforms_Tests extends utest.Test {
 		Assert.equals("monkeys", Transforms.get('pluralize')("monkey"));
 	}
 
+	public function test_pluralize_vowel_y_ending() {
+		Assert.equals("days", Transforms.get("pluralize")("day"));
+		Assert.equals("boys", Transforms.get("pluralize")("boy"));
+		Assert.equals("guys", Transforms.get("pluralize")("guy"));
+	}
+
+	public function test_pluralize_quy_ending() {
+		Assert.equals("soliloquies", Transforms.get("pluralize")("soliloquy"));
+	}
+
+	public function test_pluralize_s_ending() {
+		Assert.equals("glasses", Transforms.get("pluralize")("glass"));
+		Assert.equals("buses", Transforms.get("pluralize")("bus"));
+	}
+
 	public function test_pluralize_empty_string() {
 		Assert.equals("s", Transforms.get('pluralize')(""));
 	}
