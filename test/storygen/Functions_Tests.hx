@@ -126,6 +126,43 @@ class Functions_Tests extends utest.Test {
 		Assert.equals("#test2#", out);
 	}
 
+	public function test_map_argument_without_arrow_throws_naming_both() {
+		final message = errorFrom("#map(k, foo)#");
+
+		Assert.stringContains('"foo"', message);
+		Assert.stringContains('"map"', message);
+	}
+
+	public function test_switch_argument_without_arrow_throws_naming_both() {
+		final message = errorFrom("#switch(k, foo)#");
+
+		Assert.stringContains('"foo"', message);
+		Assert.stringContains('"switch"', message);
+	}
+
+	public function test_argument_without_arrow_throws_after_a_matching_case() {
+		generator.memory.set("k", "a");
+
+		final message = errorFrom("#map(k, a=>x, foo)#");
+
+		Assert.stringContains('"foo"', message);
+	}
+
+	/**
+	Expands a text that is expected to fail. `Generator_Tests` has a similar helper.
+
+	@param text The text to expand with the shared generator.
+	@return The thrown message, or an empty string when nothing is thrown.
+	**/
+	private function errorFrom(text:String):String {
+		try {
+			generator.run(text);
+		} catch (error:haxe.Exception) {
+			return error.message;
+		}
+		return "";
+	}
+
 	public function test_repeat_blank_line_alias() {
 		final out = Functions.get("repeat")(generator, ["test2", "2", "2", "nn"]);
 
