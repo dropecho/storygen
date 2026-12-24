@@ -221,6 +221,18 @@ class Generator {
 		return output + rest;
 	}
 
+	/**
+	Turns the text a run starts from into text the parser can expand.
+	Text without a `#` is the inside of a single token, such as `name` or `name.capitalize`.
+
+	@param from A bare symbol name, or text with tokens in it.
+	@return The bare symbol as a `#...#` token, or the text unchanged when it holds a `#`.
+	**/
+	private static function toTokenText(from:String):String {
+		final isBareSymbol = !from.contains("#");
+		return isBareSymbol ? '#$from#' : from;
+	}
+
 	public function run(from:String, seed:String = ""):String {
 		if (seed != "") {
 			// Convert to string and remove decimal for dynamic langs.
@@ -229,10 +241,7 @@ class Generator {
 				.split('.')[0];
 			random.setStringSeed(seed);
 		}
-		if (from.charAt(0) != "#") {
-			from = "#" + from + "#";
-		}
-		return parse(from);
+		return parse(toTokenText(from));
 	}
 
 	public function runAdvanced(from:String, seed:String = ""):GeneratorOutput {
@@ -244,7 +253,7 @@ class Generator {
 			random.setStringSeed(seed);
 		}
 		var initialSeed = getSeed();
-		var output = parse(from);
+		var output = parse(toTokenText(from));
 		var mem = [for (k => v in this.memory.keyValueIterator()) k => v];
 		return new GeneratorOutput(initialSeed, output, mem);
 	}

@@ -46,6 +46,24 @@ class Generator_Tests extends utest.Test {
 		Assert.equals(expected, out);
 	}
 
+	public function test_run_text_before_token() {
+		final out = generator.run("say #test#");
+
+		Assert.equals("say a", out);
+	}
+
+	public function test_runAdvanced_bare_symbol() {
+		final generated = generator.runAdvanced("test");
+
+		Assert.equals("a", generated.output);
+	}
+
+	public function test_runAdvanced_text_before_token() {
+		final generated = generator.runAdvanced("say #test#");
+
+		Assert.equals("say a", generated.output);
+	}
+
 	public function test_run_merged() {
 		var c = ["origin" => (["#c2_name# met #c3_name#"] : WordList)];
 		var c2 = ["c2_name" => (["bob"] : WordList)];
@@ -287,6 +305,10 @@ class Generator_Tests extends utest.Test {
 
 	public function test_missing_symbol_throws_naming_the_symbol() {
 		Assert.stringContains('No symbol "missing"', errorFrom("#missing#"));
+	}
+
+	public function test_runAdvanced_missing_bare_symbol_throws() {
+		Assert.raises(() -> generator.runAdvanced("missing"), String);
 	}
 
 	public function test_empty_choices_throws_naming_the_symbol() {

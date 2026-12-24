@@ -187,8 +187,11 @@ grammar = {
 ### Running generator
 
 There are two run methods on the generator.
-  - run(startSymbol, ?seed) => string
-  - runAdvanced(startSymbol, ?seed) => outputObject
+  - run(from, ?seed) => string
+  - runAdvanced(from, ?seed) => outputObject
+
+Both start from either a symbol name (`"origin"`) or text with tokens in it
+(`"Hello #name#"`). Text without a `#` is always read as a symbol name.
 
 When run is called, it expands all tokens and returns the output string.
 If you want to repeat the run with the exact output, you can provide a string
