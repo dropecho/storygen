@@ -97,4 +97,56 @@ class Functions_Tests extends utest.Test {
 		var out = map(generator, ["bar", "test=>matched", "_=>fallback"]);
 		Assert.equals("fallback", out);
 	}
+
+	public function test_map_unset_key_uses_default() {
+		final out = Functions.get("map")(generator, ["unset", "test=>matched", "_=>fallback"]);
+
+		Assert.equals("fallback", out);
+	}
+
+	public function test_switch_unset_key_uses_default() {
+		final out = Functions.get("switch")(generator, ["unset", "test=>test", "_=>fallback"]);
+
+		Assert.equals("fallback", out);
+	}
+
+	public function test_switch_match_outside_the_grammar_is_literal() {
+		generator.memory.set("bar", "test");
+
+		final out = Functions.get("switch")(generator, ["bar", "test=>plain text"]);
+
+		Assert.equals("plain text", out);
+	}
+
+	public function test_switch_default_in_the_grammar_becomes_a_token() {
+		generator.memory.set("bar", "other");
+
+		final out = Functions.get("switch")(generator, ["bar", "test=>test", "_=>test2"]);
+
+		Assert.equals("#test2#", out);
+	}
+
+	public function test_repeat_blank_line_alias() {
+		final out = Functions.get("repeat")(generator, ["test2", "2", "2", "nn"]);
+
+		Assert.equals("b\n\nb", out);
+	}
+
+	public function test_repeat_zero_times_is_empty() {
+		final out = Functions.get("repeat")(generator, ["test2", "0", "0"]);
+
+		Assert.equals("", out);
+	}
+
+	public function test_set_registers_a_function() {
+		Functions.set("functionsTestsCount", (_, args) -> Std.string(args.length));
+
+		final out = Functions.get("functionsTestsCount")(generator, ["x", "y"]);
+
+		Assert.equals("2", out);
+	}
+
+	public function test_get_unknown_name_is_null() {
+		Assert.isNull(Functions.get("functionsTestsUnknown"));
+	}
 }
