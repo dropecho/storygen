@@ -29,27 +29,13 @@ If the user passes a literal delimiter string (e.g. `", "`) it's silently replac
 
 ## Tests
 
-### T1 — Uncomment and fix the commented-out Generator tests
-**File:** `test/storygen/Generator_Tests.hx:136-420`
-A large block of tests covering transforms, memory+transforms, functions, seeded runs, and exception handling are commented out. Many likely work as-is; others may have been blocked by bugs (B1, B2). Re-enable them after fixing the underlying issues.
-
-### T2 — Add tests for `run()` called with a bare symbol name (no `#`)
-There is no active test that calls `generator.run("test")` (without hashes). Given bug B1, the behavior is currently broken for this case. Add explicit tests for both calling styles.
-
-### T3 — Add tests for `mapFunc`
-**File:** `test/storygen/Functions_Tests.hx`
-No test exists for the `map` function. Add coverage for: match found, no match (currently crashes), and the alias `map` vs `switch`.
-
-### T4 — Add edge-case tests for `pluralize`
+### T4 — Add a `pluralize` test for words ending in `s`
 **File:** `test/storygen/Transforms_Tests.hx`
-Missing coverage for words ending in `th` ("bath" → "baths"), `ey` ("monkey" → "monkeys"), `s` ("glass" — currently produces "glasss"), `ch` ("church" — covered via `batch`), and empty string.
+"glass" currently produces "glasss". Add the test together with the fix.
 
-### T5 — Add tests for `repeatDelim` with custom delimiter
-Verify that literal delimiters (e.g. `", "`) are passed through, and that `"s"`, `"n"`, `"nn"` aliases resolve correctly. Currently no test exercises the delimiter argument at all.
-
-### T6 — Add a test for seeded determinism (`runAdvanced` with seed)
-**File:** `test/storygen/Generator_Tests.hx:305-321`
-This test is commented out. Seeded reproducibility is a core feature with no active test coverage.
+### T6 — Add a test that the seed `runAdvanced` returns replays its output
+**File:** `test/storygen/Generator_Tests.hx`
+Passing `GeneratorOutput.seed` back in hashes it again, so the output differs. Add the test together with the fix.
 
 ---
 
