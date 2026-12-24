@@ -139,291 +139,192 @@ class Generator_Tests extends utest.Test {
 		Assert.equals(split[2], split[3]);
 	}
 
-	//   public function test_memory_with_transforms() {
-	//     var config = [
-	//       "sentence" => ["#n:name.capitalize# #n:name.capitalize# #n:name.capitalize# #n#"],
-	//       "name" => ["Arjun", "Yuuma", "Darcy", "Mia", "Chiaki", "Izzi", "Azra", "Lina"]
-	//     ];
-	//
-	//     generator = new Generator(config);
-	//     var generated = generator.run("#sentence#");
-	//     var name = generated.split(" ")[0];
-	//     var expected = name + " " + name + " " + name + " " + name;
-	//
-	//     Assert.equals(expected, generated);
-	//   }
-	//
-	//   public function test_memory_sub_token() {
-	//     var config = ["sentence" => ["#n:name#"], "name" => ["#othername#"], "othername" => ["Arjun"]];
-	//
-	//     generator = new Generator(config);
-	//     var generated = generator.run("#sentence#");
-	//     var expected = "Arjun";
-	//
-	//     Assert.equals(expected, generated);
-	//   }
-	//
-	//   public function test_memory_nested() {
-	//     var config = [
-	//       "sentence" => ["#[n:char]##n# #n#"],
-	//       "char" => ["[#[on:othername]##[h:heritage]##on##h#"],
-	//       "othername" => ["Arjun", "Fred"],
-	//       "heritage" => ["-elf", "-dwarf"]
-	//     ];
-	//
-	//     generator = new Generator(config);
-	//     var generated = generator.run("#sentence#");
-	//     var name = generated.split(" ")[0];
-	//     var expected = name + " " + name;
-	//
-	//     Assert.equals(expected, generated);
-	//   }
-	//
-	//   public function test_memory_first_last_name() {
-	//     var grammar = [
-	//       "origin" => ["#n:full_name# #n# #n# #n#"],
-	//       "full_name" => ["#first_name#-#last_name#"],
-	//       "first_name" => ["Fred", "Sally", "Barb", "Lance", "Francine"],
-	//       "last_name" => ["Smith", "Jones", "Barker", "White", "Snodgrass"]
-	//     ];
-	//
-	//     generator = new Generator(grammar);
-	//     var generated = generator.run("#origin#");
-	//     var name = generated.split(" ")[0];
-	//     var expected = name + " " + name + " " + name + " " + name;
-	//
-	//     Assert.equals(expected, generated);
-	//   }
-	//
-	//   public function test_transforms() {
-	//     var config = ["name" => ["bird"]];
-	//
-	//     generator = new Generator(config);
-	//     var generated = generator.run("#name.a#");
-	//     var expected = "a bird";
-	//
-	//     Assert.equals(expected, generated);
-	//   }
-	//
-	//   public function test_multiple_transforms() {
-	//     var config = ["name" => ["bird"]];
-	//
-	//     generator = new Generator(config);
-	//     var generated = generator.run("#name.capitalize.a#");
-	//     var expected = "a Bird";
-	//
-	//     Assert.equals(expected, generated);
-	//   }
-	//
-	//   public function test_multiple_transforms_other_order() {
-	//     var config = ["name" => ["bird"]];
-	//
-	//     generator = new Generator(config);
-	//     var generated = generator.run("#name.a.capitalize#");
-	//     var expected = "A bird";
-	//
-	//     Assert.equals(expected, generated);
-	//   }
-	//
-	//   public function test_multiple_transforms_other_transform() {
-	//     var config = ["name" => ["bird"]];
-	//
-	//     generator = new Generator(config);
-	//     var generated = generator.run("#name.capitalize.a.capitalize#");
-	//     var expected = "A Bird";
-	//
-	//     Assert.equals(expected, generated);
-	//   }
-	//
-	//   public function test_function_call() {
-	//     var config = ["rand" => ["#random( 0, 0)#"]];
-	//
-	//     generator = new Generator(config);
-	//     var generated = generator.run("#rand#");
-	//     var expected = "0";
-	//
-	//     Assert.equals(expected, generated);
-	//   }
-	//
-	//   public function test_function_call_sw() {
-	//     var config = [
-	//       "origin" => ["#[char_race:race]##[char_name:name]##char#"],
-	//       "char" => ["#char_name# the #char_race#"],
-	//       "race" => ["elf", "dwarf"],
-	//       "elfNames" => ["bob"],
-	//       "dwarfNames" => ["sally"],
-	//       "name" => ["#switch(char_race, elf=>elfNames, dwarf=>dwarfNames)#"]
-	//     ];
-	//
-	//     generator = new Generator(config);
-	//     var generated = generator.run("#origin#");
-	//
-	//     Assert.isTrue(generated == "bob the elf" || generated == "sally the dwarf", generated);
-	//   }
-	//
-	//   public function test_basically_everything() {
-	//     Functions.set("test", (gen:Generator, args:Array<String>) -> {
-	//       return "test";
-	//     });
-	//     var config = ["test" => ["#[t:test().capitalize.a]##t#"]];
-	//
-	//     generator = new Generator(config);
-	//     var generated = generator.run("#test#");
-	//     var expected = "a Test";
-	//
-	//     Assert.equals(expected, generated);
-	//   }
-	//
-	//   public function test_jsonParse() {
-	//     var json = '
-	//       {
-	//       "sentence": ["a"]
-	//       }
-	//     ';
-	//
-	//     var config = Generator.configFromJson(json);
-	//     var gen = new Generator(config);
-	//     var out = gen.run("#sentence#");
-	//
-	//     Assert.equals("a", out);
-	//   }
-	//
-	//   public function test_transform() {
-	//     var config = ["sentence" => ["#name.capitalize#"], "name" => ["lina"]];
-	//
-	//     generator = new Generator(config);
-	//     var generated = generator.run("#sentence#");
-	//     var expected = "Lina";
-	//
-	//     Assert.equals(expected, generated);
-	//   }
-	//
-	//   public function test_advanced() {
-	//     var config = ["sentence" => ["#name:name.capitalize#"], "name" => ["lina"]];
-	//
-	//     generator = new Generator(config);
-	//     var generated = generator.runAdvanced("#sentence#");
-	//     var expected = "Lina";
-	//
-	//     Assert.equals(expected, generated.output);
-	//   }
-	//
-	//   public function test_advanced_with_Seed() {
-	//     var config = ["origin" => ["a", "b", "c", "d", "e", "f", "g", "h", "i", "j", "k"]];
-	//
-	//     generator = new Generator(config);
-	//     var generated = generator.runAdvanced("#origin#");
-	//
-	//     var seed = Std.string(generated.seed);
-	//     var out1 = generated.output;
-	//
-	//     var out2 = generator.runAdvanced("#origin#", seed).output;
-	//     var out3 = generator.runAdvanced("#origin#", seed).output;
-	//     var out4 = generator.runAdvanced("#origin#", seed).output;
-	//
-	//     Assert.equals(out1, out2, "first run should be same");
-	//     Assert.equals(out1, out3, "second run should be same");
-	//     Assert.equals(out1, out4, "third run should be same");
-	//   }
-	//
-	//   //   @Ignore
-	//   public function test_missing_symbol_exception() {
-	//     var config = ["origin" => ["#someFunc()"]];
-	//
-	//     generator = new Generator(config);
-	//     try {
-	//       generator.run("other");
-	//     } catch (e:Any) {
-	//       Assert.notNull(e);
-	//       //       trace(e);
-	//     }
-	//   }
-	//
-	//   public function test_missing_choices_exception() {
-	//     var config = ["origin" => []];
-	//
-	//     generator = new Generator(config);
-	//     try {
-	//       generator.run("origin");
-	//     } catch (e:Any) {
-	//       Assert.notNull(e);
-	//       //       trace(e);
-	//     }
-	//   }
-	//
-	//   //   @Ignore
-	//   public function test_missing_function_exception() {
-	//     var config = ["origin" => ["#myFunc()#"]];
-	//
-	//     generator = new Generator(config);
-	//     try {
-	//       generator.run("origin");
-	//     } catch (e:Any) {
-	//       Assert.notNull(e);
-	//       //       trace(e);
-	//     }
-	//   }
-	//
-	//   //   @Ignore
-	//   public function test_missing_transform_exception() {
-	//     var config = ["origin" => ["#foo.bar#"], "foo" => ["hi"]];
-	//
-	//     generator = new Generator(config);
-	//     try {
-	//       generator.run("origin");
-	//     } catch (e:Any) {
-	//       Assert.notNull(e);
-	//       //       trace(e);
-	//     }
-	//   }
-	/*
-		public function test_moreComplicatedGrammar() {
-			var config = {
-				grammars: [
-					"sentence" => ["The #color# #animal# of the #natureNoun# is called #name#"],
-					"color" => ["orange", "blue", "white", "black", "grey", "purple", "indigo", "turquoise"],
-					"animal" => [
-						"unicorn", "raven", "sparrow", "scorpion", "coyote", "eagle", "owl", "lizard", "zebra", "duck", "kitten"
-					],
-					"natureNoun" => ["ocean", "mountain", "forest", "cloud", "river", "tree", "sky", "sea", "desert"],
-					"name" => ["Arjun", "Yuuma", "Darcy", "Mia", "Chiaki", "Izzi", "Azra", "Lina"]
-				]
-			};
+	public function test_memory_with_transforms() {
+		final config = [
+			"sentence" => (["#n:name.capitalize# #n#"] : WordList),
+			"name" => (["arjun"] : WordList)
+		];
 
-			generator = new Generator(config);
-			var out = generator.run("test", "#sentence#");
+		final generated = new Generator(config).run("#sentence#");
 
-			trace("TEST", out);
-		}
+		Assert.equals("Arjun Arjun", generated);
+	}
 
-		public function test_guildGenerator() {
-			var config = {
-				grammars: [
-					"origin" => [
-						"
-			  #guild:name#
+	public function test_memory_stores_expanded_sub_tokens() {
+		final config = [
+			"sentence" => (["#n:full_name# #n# #n#"] : WordList),
+			"full_name" => (["#first_name#-#last_name#"] : WordList),
+			"first_name" => (["Fred", "Sally", "Barb", "Lance", "Francine"] : WordList),
+			"last_name" => (["Smith", "Jones", "Barker", "White", "Snodgrass"] : WordList)
+		];
 
-			  The #guild# is a guild.
-			  They have #number# members.
-			  The #guild# is run by a dude.
-			  The #guild# is run by a dude.
-			  The #guild# is run by a dude.
-			  The #guild# is run by a dude.
-			  "
-					],
-					"name" => ["#color# #tool#"],
-					"tool" => ["hammer", "anvil", "pot", "clay"],
-					"color" => ["white", "grey", "blue", "green"],
-					"number" => ["1", "100", "25"],
-				]
-			};
+		final generated = new Generator(config).runAdvanced("#sentence#");
 
-			generator = new Generator(config);
-			var generated = generator.run("guild_1", "#origin#");
+		final name = generated.memory["n"];
+		Assert.equals('$name $name $name', generated.output);
+	}
 
-			trace("GUILD:", generated);
-		}
+	public function test_memory_nested() {
+		final config = [
+			"sentence" => (["#[n:char]##n# #n#"] : WordList),
+			"char" => (["#[on:othername]##[h:heritage]##on##h#"] : WordList),
+			"othername" => (["Fred"] : WordList),
+			"heritage" => (["-elf"] : WordList)
+		];
+
+		final generated = new Generator(config).run("#sentence#");
+
+		Assert.equals("Fred-elf Fred-elf", generated);
+	}
+
+	public function test_memory_is_kept_across_runs() {
+		generator.run("#n:test#");
+
+		final generated = generator.run("#n#");
+
+		Assert.equals("a", generated);
+	}
+
+	public function test_clearMemory_forgets_stored_values() {
+		generator.run("#n:test#");
+
+		generator.clearMemory();
+
+		Assert.isFalse(generator.memory.exists("n"));
+		Assert.stringContains('"n"', errorFrom("#n#"));
+	}
+
+	public function test_underscore_memory_is_removed_after_the_run() {
+		final generated = generator.run("#[_n:test]##_n# #kept:test#");
+
+		Assert.equals("a a", generated);
+		Assert.isFalse(generator.memory.exists("_n"));
+		Assert.isTrue(generator.memory.exists("kept"));
+	}
+
+	public function test_transform() {
+		final birds = new Generator(["name" => (["bird"] : WordList)]);
+
+		Assert.equals("a bird", birds.run("#name.a#"));
+	}
+
+	public function test_transforms_apply_left_to_right() {
+		final birds = new Generator(["name" => (["bird"] : WordList)]);
+
+		Assert.equals("a Bird", birds.run("#name.capitalize.a#"));
+		Assert.equals("A bird", birds.run("#name.a.capitalize#"));
+		Assert.equals("A Bird", birds.run("#name.capitalize.a.capitalize#"));
+	}
+
+	public function test_custom_transform() {
+		Transforms.set("generatorTestsExclaim", text -> text + "!");
+
+		final generated = generator.run("#test.generatorTestsExclaim#");
+
+		Assert.equals("a!", generated);
+	}
+
+	public function test_function_call() {
+		Assert.equals("7", generator.run("#random( 7, 7)#"));
+	}
+
+	public function test_switch_follows_the_memorized_value() {
+		final config = [
+			"origin" => (["#[race:raceName]##name# the #race#"] : WordList),
+			"raceName" => (["dwarf"] : WordList),
+			"elfNames" => (["bob"] : WordList),
+			"dwarfNames" => (["sally"] : WordList),
+			"name" => (["#switch(race, elf=>elfNames, dwarf=>dwarfNames)#"] : WordList)
+		];
+
+		final generated = new Generator(config).run("#origin#");
+
+		Assert.equals("sally the dwarf", generated);
+	}
+
+	public function test_custom_function_receives_its_arguments() {
+		Functions.set("generatorTestsJoin", (_, args) -> args.join("+"));
+
+		final generated = generator.run("#generatorTestsJoin(x, y)#");
+
+		Assert.equals("x+y", generated);
+	}
+
+	public function test_custom_function_output_is_expanded() {
+		Functions.set("generatorTestsToken", (_, _) -> "#bar#");
+
+		final generated = generator.run("#generatorTestsToken()#");
+
+		Assert.equals("a bar", generated);
+	}
+
+	public function test_silent_memory_function_with_transforms() {
+		Functions.set("generatorTestsWord", (_, _) -> "word");
+
+		final generated = generator.run("#[t:generatorTestsWord().capitalize.a]##t#");
+
+		Assert.equals("a Word", generated);
+	}
+
+	public function test_configFromJson() {
+		final config = Generator.configFromJson('{"sentence": ["#name# waves"], "name": ["lina"]}');
+
+		final generated = new Generator(config).run("#sentence#");
+
+		Assert.equals("lina waves", generated);
+	}
+
+	public function test_mergeGrammar_overwrites_an_existing_symbol() {
+		generator.mergeGrammar(["test" => (["b"] : WordList)]);
+
+		Assert.equals("b bar", generator.run("#bar#"));
+	}
+
+	public function test_missing_symbol_throws_naming_the_symbol() {
+		Assert.stringContains('No symbol "missing"', errorFrom("#missing#"));
+	}
+
+	public function test_empty_choices_throws_naming_the_symbol() {
+		generator.mergeGrammar(["nothing" => ([] : WordList)]);
+
+		Assert.stringContains('No choices in grammar for symbol "nothing"', errorFrom("#nothing#"));
+	}
+
+	public function test_missing_function_throws_naming_the_function() {
+		Assert.stringContains('No function "missingFunction"', errorFrom("#missingFunction()#"));
+	}
+
+	public function test_missing_transform_throws_naming_the_transform() {
+		Assert.stringContains('No transform "missingTransform"', errorFrom("#test.missingTransform#"));
+	}
+
+	/**
+	 * Expands a text that is expected to fail.
+	 *
+	 * @param text The text to expand with the shared generator.
+	 * @return The thrown message, or null when nothing is thrown.
 	 */
+	private function errorFrom(text:String):Null<String> {
+		try {
+			generator.run(text);
+		} catch (error:haxe.Exception) {
+			return error.message;
+		}
+		return null;
+	}
+
+	public function test_seeded_runAdvanced_is_deterministic() {
+		final letters = ["origin" => (["a", "b", "c", "d", "e", "f", "g", "h"] : WordList)];
+		final gen = new Generator(letters);
+		final text = "#origin##origin##origin##origin#";
+
+		final first = gen.runAdvanced(text, "storygen-test-seed");
+		final second = gen.runAdvanced(text, "storygen-test-seed");
+
+		Assert.equals(first.output, second.output);
+		Assert.equals(first.seed, second.seed);
+	}
+
 
 	public function test_seeded_run_is_deterministic() {
 		var config = ["origin" => (["a", "b", "c", "d", "e", "f", "g", "h"] : WordList)];
