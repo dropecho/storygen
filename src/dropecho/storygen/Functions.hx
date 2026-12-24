@@ -50,11 +50,7 @@ class Functions {
 		var symbol = gen.memory[args.shift()];
 		if (symbol == null) symbol = "_";
 
-		var map = new StringMap<String>();
-		for (a in args) {
-			var parts = a.split("=>");
-			map.set(parts[0].trim(), parts[1].trim());
-		}
+		var map = parseCases("map", args);
 
 		if (map.exists(symbol)) return map.get(symbol);
 		if (map.exists("_")) return map.get("_");
@@ -69,11 +65,7 @@ class Functions {
 			parsed = "_";
 		}
 
-		var map = new StringMap<String>();
-		for (a in args) {
-			var parts = a.split("=>");
-			map.set(parts[0].trim(), parts[1].trim());
-		}
+		var map = parseCases("switch", args);
 
 		if (map.exists(parsed)) {
 			var token = map.get(parsed);
@@ -92,6 +84,32 @@ class Functions {
 		}
 
 		return "";
+	}
+
+	/**
+	Reads the `value=>choice` arguments of a function. Text after a second `=>` is dropped.
+
+	@param functionName The name the function has in a grammar, for the error message.
+	@param cases The arguments to read.
+	@return The choice for each value.
+	@throws String If an argument has no `=>`.
+	**/
+	static private function parseCases(functionName:String, cases:Array<String>):StringMap<String> {
+		final choices = new StringMap<String>();
+		for (argument in cases) {
+			final parts = argument.split("=>");
+			final isMissingArrow = parts.length < 2;
+			if (isMissingArrow) {
+				throw '
+				Bad argument "${argument}" in function "${functionName}", it has no "=>".
+				Every argument after the first must be written as value=>choice.
+				A comma starts a new argument, so a choice cannot contain one.
+				example: ``` #${functionName}(key, ${argument}=>choice)# ```
+			';
+			}
+			choices.set(parts[0].trim(), parts[1].trim());
+		}
+		return choices;
 	}
 
 	static public function set(name:String, func:(Generator, Array<String>) -> String) {

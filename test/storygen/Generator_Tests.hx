@@ -304,7 +304,7 @@ class Generator_Tests extends utest.Test {
 	}
 
 	/**
-	 * Expands a text that is expected to fail.
+	 * Expands a text that is expected to fail. `Functions_Tests` has a similar helper.
 	 *
 	 * @param text The text to expand with the shared generator.
 	 * @return The thrown message, or null when nothing is thrown.

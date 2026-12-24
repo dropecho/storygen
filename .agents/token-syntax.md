@@ -60,6 +60,9 @@ returns `""`) drops at most one plain space from the text around it:
 | `#switch(memKey, val=>choice, ...)#` | Branch on memory value; `_` is default; choice may be a grammar symbol |
 | `#map(memKey, val=>choice, ...)#` | Like switch but always returns a literal string, never a grammar reference |
 
+Every `switch` and `map` argument after `memKey` needs a `=>`. One without it throws an error that names the
+function and the argument.
+
 ## Built-in Transforms
 
 | Name | Effect |
