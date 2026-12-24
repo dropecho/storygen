@@ -105,8 +105,8 @@ pinned in `.haxerc` + `haxe_libraries/`. To add a dependency, run `lix install h
   the AutoTest main (plus instrument/coverage from `.dropecho.testing.json`), then builds and
   runs the suite on every target in the hxml. Only **JS (Node)** runs today: gdscript and docs
   are not runnable test programs, js-esm would just re-run the JS suite, and the Python block is
-  commented out until the `map`/`repeatDelim` null handling is Python-clean (see
-  [.agents/todos.md](.agents/todos.md) B2/B3).
+  commented out because seedyrng's `randomInt` sometimes returns a value outside its range on
+  Python, so a grammar lookup gives null and random tests fail.
 - A **C#** test run is present but commented out in `test.hxml`: it needs `mono` registered for
   `.exe`. Uncomment where that is set up.
 - Output goes to `dist/` — **do not commit build artifacts**.

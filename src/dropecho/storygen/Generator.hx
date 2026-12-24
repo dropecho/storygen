@@ -185,11 +185,6 @@ class Generator {
 			output += re.matchedLeft();
 			rest = re.matchedRight();
 
-			if (!token.isExpandable) {
-				output += re.matched(0);
-				continue;
-			}
-
 			var expanded = expand(token);
 			expanded = parse(expanded);
 
