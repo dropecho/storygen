@@ -46,7 +46,9 @@ The final `inner` value after all steps becomes `token.symbol`.
 | | `run()` | `runAdvanced()` |
 |---|---|---|
 | Returns | `String` | `GeneratorOutput { seed, output, memory }` |
-| Seed capture | none | captures seed *before* parse so the same seed reproduces output |
+| Given a seed | applies it | applies it, and returns it as given |
+| Without a seed | carries on from the current `random` state | draws a new seed from `random`, applies it and returns it |
+| Seed capture | `getSeed()` returns the last seed applied | captures the seed *before* parse, since a function may reseed during the run |
 | Bare symbol | wraps `from` in `#...#` if it doesn't start with `#` | caller must pass full token string |
 
 ## Expand Dispatch
