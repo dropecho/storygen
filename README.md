@@ -191,10 +191,14 @@ There are two run methods on the generator.
   - runAdvanced(startSymbol, ?seed) => outputObject
 
 When run is called, it expands all tokens and returns the output string.
-If you want to repeat the run with the exact output, you can provide a string
-seed.  The seed MUST be parseable to an INT.
+If you want to repeat the run with the exact output, you can provide a seed. Any
+string works, and anything after the first `.` is ignored. The grammar and the
+generator's memory must also be the same.
 
-If you want to get the current seed, the generator provids a getSeed method.
+If you want to get the current seed, the generator provides a getSeed method. It
+returns the seed you passed, or a generated one if you passed none. A run without a
+seed does not start a new one, so after several of them the seed repeats all of them,
+in order.
 
 When runAdvanced is called, it does the same as run but returns an object like:
 ```js
@@ -207,6 +211,9 @@ When runAdvanced is called, it does the same as run but returns an object like:
   }, 
 }
 ```
+
+The `seed` is the one you passed, or a new one generated for this run. Pass it back in
+to get the same output.
 
 ### multiple grammar definitions
 You can merge multiple grammars to simplify definitions.

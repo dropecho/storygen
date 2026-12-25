@@ -343,6 +343,87 @@ class Generator_Tests extends utest.Test {
 		Assert.equals(out1, out3, "third seeded run should match first");
 	}
 
+	/** Twelve tokens with eight choices each, so two different seeds practically never give the same text. **/
+	private static final SEEDED_TEXT = "#letter##letter##letter##letter##letter##letter##letter##letter##letter##letter##letter##letter#";
+
+	/** Builds a new generator for `SEEDED_TEXT`. **/
+	private function letterGenerator():Generator {
+		return new Generator(["letter" => (["a", "b", "c", "d", "e", "f", "g", "h"] : WordList)]);
+	}
+
+	public function test_getSeed_returns_the_seed_given_to_run() {
+		final gen = letterGenerator();
+
+		gen.run(SEEDED_TEXT, "42");
+
+		Assert.equals("42", gen.getSeed());
+	}
+
+	public function test_getSeed_returns_the_seed_given_to_runAdvanced() {
+		final gen = letterGenerator();
+
+		gen.runAdvanced(SEEDED_TEXT, "42");
+
+		Assert.equals("42", gen.getSeed());
+	}
+
+	public function test_runAdvanced_returns_the_seed_it_was_given() {
+		final result = letterGenerator().runAdvanced(SEEDED_TEXT, "42");
+
+		Assert.equals("42", result.seed);
+	}
+
+	public function test_runAdvanced_returns_a_seed_with_decimals_as_given() {
+		final result = letterGenerator().runAdvanced(SEEDED_TEXT, "12.7");
+
+		Assert.equals("12.7", result.seed);
+	}
+
+	public function test_seed_returned_by_seeded_runAdvanced_replays_its_output() {
+		final first = letterGenerator().runAdvanced(SEEDED_TEXT, "42");
+
+		final replay = letterGenerator().runAdvanced(SEEDED_TEXT, first.seed);
+
+		Assert.equals(first.output, replay.output);
+	}
+
+	public function test_seed_returned_by_later_unseeded_runAdvanced_replays_its_output() {
+		final gen = letterGenerator();
+		gen.runAdvanced(SEEDED_TEXT, "42");
+		final later = gen.runAdvanced(SEEDED_TEXT);
+
+		final replay = letterGenerator().runAdvanced(SEEDED_TEXT, later.seed);
+
+		Assert.equals(later.output, replay.output);
+	}
+
+	public function test_getSeed_matches_the_seed_unseeded_runAdvanced_returns() {
+		final gen = letterGenerator();
+		gen.runAdvanced(SEEDED_TEXT, "42");
+
+		final later = gen.runAdvanced(SEEDED_TEXT);
+
+		Assert.equals(later.seed, gen.getSeed());
+	}
+
+	public function test_getSeed_replays_a_seeded_run() {
+		final gen = letterGenerator();
+		final first = gen.run(SEEDED_TEXT, "42");
+
+		final replay = letterGenerator().run(SEEDED_TEXT, gen.getSeed());
+
+		Assert.equals(first, replay);
+	}
+
+	public function test_getSeed_replays_the_first_unseeded_run() {
+		final gen = letterGenerator();
+		final first = gen.run(SEEDED_TEXT);
+
+		final replay = letterGenerator().run(SEEDED_TEXT, gen.getSeed());
+
+		Assert.equals(first, replay);
+	}
+
 	private function runWithSize(text:String, size:String):String {
 		final config = [
 			"origin" => ([text] : WordList),

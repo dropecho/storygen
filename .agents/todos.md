@@ -33,10 +33,6 @@ If the user passes a literal delimiter string (e.g. `", "`) it's silently replac
 **File:** `test/storygen/Transforms_Tests.hx`
 "glass" currently produces "glasss". Add the test together with the fix.
 
-### T6 — Add a test that the seed `runAdvanced` returns replays its output
-**File:** `test/storygen/Generator_Tests.hx`
-Passing `GeneratorOutput.seed` back in hashes it again, so the output differs. Add the test together with the fix.
-
 ---
 
 ## Refactoring

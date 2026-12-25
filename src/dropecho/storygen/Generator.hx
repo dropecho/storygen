@@ -2,6 +2,7 @@ package dropecho.storygen;
 
 import dropecho.interop.AbstractArray;
 import haxe.DynamicAccess;
+import haxe.Int64;
 import haxe.Json;
 import seedyrng.Random;
 import dropecho.interop.AbstractMap;
@@ -45,15 +46,42 @@ class Generator {
 	public var memory:AbstractMap<String, String> = new Map<String, String>();
 	public var grammars:Grammar;
 
+	/** The seed last applied to `random`, as it was given. **/
+	private var seed:String;
+
 	/**
 	 * @param grammars The String to Array<string> map representing the available tokens in a grammar. 
 	 */
 	public function new(grammars:Grammar) {
 		this.grammars = grammars;
+		applySeed(drawSeed());
 	}
 
-	public function getSeed() {
-		return Std.string(random.seed);
+	/**
+	Gets the seed last applied, by a run or by creating the generator.
+	An unseeded `run` applies none, so the seed then replays every run made since it was applied, in order.
+	Replaying needs the same grammar and the same starting memory.
+
+	@return The seed as it was given, or the generated one when none was given.
+	**/
+	public function getSeed():String {
+		return seed;
+	}
+
+	/** Draws a new 64-bit seed from `random`, so a seeded generator draws the same one each time. **/
+	private function drawSeed():String {
+		return Std.string(Int64.make(random.nextFullInt(), random.nextFullInt()));
+	}
+
+	/**
+	Restarts `random` from a seed and keeps the seed for `getSeed`.
+
+	@param seed The seed to apply. Dynamic targets may pass a number.
+	**/
+	private function applySeed(seed:String) {
+		this.seed = Std.string(seed);
+		// Only the part before the first "." seeds the generator.
+		random.setStringSeed(this.seed.split(".")[0]);
 	}
 
 	public function clearMemory() {
@@ -221,13 +249,17 @@ class Generator {
 		return output + rest;
 	}
 
+	/**
+	Expands a symbol or a text starting with a token.
+	An unseeded run carries on from where the last run left `random`.
+
+	@param from The symbol to expand, or a text starting with `#`.
+	@param seed The seed that makes the output repeatable. Anything after the first `.` is ignored.
+	@return The expanded text.
+	**/
 	public function run(from:String, seed:String = ""):String {
 		if (seed != "") {
-			// Convert to string and remove decimal for dynamic langs.
-			seed = Std
-				.string(seed)
-				.split('.')[0];
-			random.setStringSeed(seed);
+			applySeed(seed);
 		}
 		if (from.charAt(0) != "#") {
 			from = "#" + from + "#";
@@ -235,14 +267,18 @@ class Generator {
 		return parse(from);
 	}
 
+	/**
+	Expands a text and returns it with the seed that replays it and the memory after the run.
+	An unseeded run applies a newly generated seed.
+
+	@param from The text to expand, with its tokens written in full (`#symbol#`).
+	@param seed The seed that makes the output repeatable. Anything after the first `.` is ignored.
+	@return The seed as it was given or generated, the expanded text, and a copy of the memory.
+	**/
 	public function runAdvanced(from:String, seed:String = ""):GeneratorOutput {
-		if (seed != null && seed != "") {
-			// Convert to string and remove decimal for dynamic langs.
-			seed = Std
-				.string(seed)
-				.split('.')[0];
-			random.setStringSeed(seed);
-		}
+		final isUnseeded = seed == null || seed == "";
+		applySeed(isUnseeded ? drawSeed() : seed);
+
 		var initialSeed = getSeed();
 		var output = parse(from);
 		var mem = [for (k => v in this.memory.keyValueIterator()) k => v];
